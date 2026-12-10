@@ -66,6 +66,7 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 .ans li{counter-increment:a;padding:3px 0 3px 30px;position:relative}
 .ans li::before{content:counter(a);position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;background:var(--tc);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
 .ans li.sub{padding-left:52px;counter-increment:none}.ans li.sub::before{content:"–";background:none;color:var(--tc);left:30px;top:2px}
+.rec{margin:0 0 10px;background:#fff;border-radius:12px;border:1px solid var(--line);padding:6px;box-shadow:0 6px 16px -12px #000}.rec img{width:100%;display:block;border-radius:6px}.rec figcaption{font-size:12px;color:#555;padding:4px 2px 0;font-weight:600}.kp{margin:6px 0 4px;font-size:12px;font-weight:800;color:var(--tc)}
 .why{margin-top:10px;background:color-mix(in srgb,var(--tc) 12%,var(--card));border-left:4px solid var(--tc);border-radius:10px;padding:8px 12px;font-size:15px}
 .mn{margin-top:8px;background:light-dark(#fff3d6,#3a2a08);border-left:4px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:15px}
 .why b,.mn b.h{display:block;font-size:12px;font-weight:800;text-transform:none;color:var(--tc)}
@@ -263,7 +264,8 @@ const C=[
 [8,"Curva de la montura de seguridad",["Curva 8+: más protectora (incómoda si es pequeña)","Curva 4: para graduaciones altas"]],
 [8,"¿Qué pueden hacer los kits de espuma y cinta?",["Mejorar protección y sujeción","Subir la clasificación de impacto de F a B"]],
 ];
-const CARDS=C.map((c,i)=>({id:"c"+i+"_"+c[1].length,t:c[0],q:c[1],a:c[2],w:c[3]||"",m:c[4]||""}));
+const PG=[11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 22, 22, 22, 22, 22, 22, 24, 23, 23, 24, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 26, 26, 26, 29, 29, 29, 29, 30, 30, 30, 30, 31, 31, 31, 31, 31, 31, 34, 34, 34, 34, 34, 34, 35, 35, 37, 35, 36, 36, 36, 36, 36, 36, 36, 36, 35, 38, 38, 38, 38, 39, 39, 39, 39, 39, 39, 40, 40, 40, 40, 42, 42, 42, 42, 42, 42, 43, 43, 43, 43, 43, 44, 44, 45, 44, 44, 45, 46, 46, 46, 47, 46, 46, 46, 47, 47, 47, 47, 47, 47, 48, 48, 48, 48];
+const CARDS=C.map((c,i)=>({n:i,id:"c"+i+"_"+c[1].length,t:c[0],q:c[1],a:c[2],w:c[3]||"",m:c[4]||""}));
 const DAY=864e5, IV=[0,1,3,7,14,30,60];
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 let S={}; // id -> {b:box,d:due ms,u:updated}
@@ -317,7 +319,7 @@ function render(){
   card.className="card"+(shown?" show":"");
   card.innerHTML=`<div class="band"><span>Tema ${cur.t} · ${TN[cur.t]}</span><span>${s?"Nivel "+s.b:"Nueva"} · quedan ${queue.length}</span></div><div class="body">
   <p class="q">${fx(cur.q)}</p><div class="lens" aria-hidden="true"></div><p class="hint">Piensa la respuesta y toca la tarjeta</p>
-  <div class="ans"><ol>${lines}</ol>${cur.w?`<div class="why"><b>De dónde sale</b>${fx(cur.w)}</div>`:""}${cur.m?`<div class="mn"><b class="h">Regla para recordar</b>${fx(cur.m)}</div>`:""}</div></div>
+  <div class="ans"><figure class="rec"><img src="img/c${String(cur.n).padStart(3,"0")}.webp" alt="Recorte de tus apuntes"><figcaption>Así está en tus apuntes (pág. ${PG[cur.n]})</figcaption></figure><p class="kp">En resumen</p><ol>${lines}</ol>${cur.w?`<div class="why"><b>De dónde sale</b>${fx(cur.w)}</div>`:""}${cur.m?`<div class="mn"><b class="h">Regla para recordar</b>${fx(cur.m)}</div>`:""}</div></div>
   <button class="tapzone" aria-label="Ver respuesta"></button>`;
   btns.innerHTML=shown?`<button class="b no" data-g="0">No la sabía<small>vuelve enseguida</small></button><button class="b du" data-g="1">Dudé<small>mañana</small></button><button class="b si" data-g="2">La sabía<small>${(n=>n+(n===1?" día":" días"))(IV[Math.min(IV.length-1,(s?s.b:0)+1)])}</small></button>`:`<button class="b rev" data-r="1">Ver respuesta</button>`;
 }
