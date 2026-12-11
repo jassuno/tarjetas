@@ -76,6 +76,7 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 .spk{border:0;background:#ffffff33;color:#fff;border-radius:12px;padding:0 6px;margin-left:4px;min-height:24px;position:relative;z-index:3}
 .hf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hf .b{flex:1;min-height:48px}.hf label{font-size:13px;color:var(--mute)}.hf select{border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);color:var(--ink)}.hfcd{flex-basis:100%;text-align:center;font-weight:800;color:var(--tc);font-size:18px;min-height:22px}
 .rate{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);color:var(--ink)}
+.clk{flex-basis:100%;margin:2px 0;font-size:13px;color:var(--ink)}.clk b{color:var(--tc)}.au{flex-basis:100%;font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
 .go{width:100%;margin:12px 0 4px;padding:12px;border-radius:14px}
 .tl{display:grid;gap:8px}.tlb{text-align:left;border:2px solid var(--c);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:15px;display:flex;gap:6px;align-items:center}.tlb span{margin-left:auto;font-size:12px;color:#16a34a;font-weight:700}
 .why{margin-top:10px;background:color-mix(in srgb,var(--tc) 12%,var(--card));border-left:4px solid var(--tc);border-radius:10px;padding:8px 12px;font-size:15px}
@@ -176,21 +177,29 @@ function render(){
   <div class="ans"><figure class="rec">${IM[cur.n].map(f=>`<img src="img/${f}" alt="Recorte de tus apuntes">`).join("")}<figcaption>Así está en tus apuntes (pág. ${PG[cur.n]})</figcaption></figure><p class="kp">En resumen</p><ol>${lines}</ol>${cur.w?`<div class="why"><b>De dónde sale</b>${fx(cur.w)}</div>`:""}${cur.m?`<div class="mn"><b class="h">Regla para recordar</b>${fx(cur.m)}</div>`:""}</div></div>
   <button class="tapzone" aria-label="Ver respuesta"></button>`;
   btns.innerHTML=shown?`<button class="b no" data-g="0">No la sabía<small>vuelve enseguida</small></button><button class="b du" data-g="1">Dudé<small>mañana</small></button><button class="b si" data-g="2">La sabía<small>${(n=>n+(n===1?" día":" días"))(IV[Math.min(IV.length-1,(s?s.b:0)+1)])}</small></button>`:`<button class="b rev" data-r="1">Ver respuesta</button>`;
-  if(mode==="oir"){btns.innerHTML=`<div class="hf"><button class="b rev" id="hfplay">${hfOn?"⏸ Pausa":"▶ Empezar"}</button><button class="b du" id="hfnext">⏭</button><label>Pensar <select class="pz" aria-label="Segundos para pensar">${[3,6,10,15].map(v=>`<option value="${v}"${v===PAUSE?" selected":""}>${v} s</option>`).join("")}</select></label><label>Voz <select class="rate" aria-label="Velocidad">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select></label><span id="hfcd" class="hfcd"></span></div>`}
+  if(mode==="oir"){btns.innerHTML=`<div class="hf"><button class="b rev" id="hfplay">${hfOn?"⏸ Pausa":"▶ Empezar"}</button><button class="b du" id="hfnext">⏭</button><label>Pensar <select class="pz" aria-label="Segundos para pensar">${[3,6,10,15].map(v=>`<option value="${v}"${v===PAUSE?" selected":""}>${v} s</option>`).join("")}</select></label><label>Voz <select class="rate" aria-label="Velocidad">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select></label><span id="hfcd" class="hfcd"></span><span class="clk" id="clk"></span></div>`}
 }
 let READ={};try{READ=JSON.parse(localStorage.getItem("m2read")||"{}")}catch(e){}
+function learnPlay(){
+  const startAt=(RES[tema]||0)%((SPEECH[tema]||[1]).length);talkBase=startAt;
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
+  say((SPEECH[tema]||[]).slice(startAt),x=>{const n=$("tknow");if(n)n.textContent=x},()=>{
+    RES[tema]=0;
+    if(AUTO&&tema<8&&mode==="aprender"){tema++;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);a&&a.scrollIntoView({inline:"center",block:"nearest"});learnPlay()}
+  });
+}
 function renderLearn(){
   const card=$("card"), btns=$("btns"); paint(tema);
   if(!tema){
     card.className="card";
-    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh">Primero lee (o escucha) el tema aquí. Después pasa a sus tarjetas.</p><div class="tl">${[1,2,3,4,5,6,7,8].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${READ[t]?"✓ leído":""}</span></button>`).join("")}</div></div>`;
+    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh">Primero lee (o escucha) el tema aquí. Después pasa a sus tarjetas.</p><button class="tk" id="tkall" style="width:100%;margin-bottom:10px">▶ Escuchar los 8 temas seguidos</button><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${READ[t]?"✓ ":""}${fmt(temaSecs(t))}</span></button>`).join("")}</div></div>`;
     btns.innerHTML="";return;
   }
   const L=LEARN[tema];
   const pic=f=>`<a href="learn/${f}" target="_blank" rel="noopener"><img loading="lazy" src="learn/${f}" alt="Apuntes del tema ${tema}"></a>`;
   card.className="card";
   card.innerHTML=`<div class="band"><span>Tema ${tema} · ${TN[tema]}</span><span>Aprender${READ[tema]?" · ✓":""}</span></div><div class="body lrn">
-  <div class="talk"><button class="tk" id="tkplay">▶ Escuchar el tema</button><select class="rate" aria-label="Velocidad">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select><p id="tknow" class="tknow"></p></div>
+  <div class="talk"><button class="tk" id="tkplay">▶ Escuchar el tema</button><select class="rate" aria-label="Velocidad">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select><label class="au"><input type="checkbox" id="tkauto"${AUTO?" checked":""}> Al acabar, seguir con el tema siguiente</label><p class="clk" id="clk"></p><p id="tknow" class="tknow"></p></div>
   <h3>1. Resumen de una hoja</h3><p class="lh">Toca una imagen para ampliarla.</p>${L.hoja.map(pic).join("")}
   <h3>2. Apuntes completos, con dibujos</h3>${L.teoria.map(pic).join("")}
   <button class="b rev go" data-go="1">Ya lo he leído: ir a las tarjetas del tema ${tema}</button></div>`;
@@ -200,6 +209,14 @@ function renderLearn(){
 let RATE=1;try{RATE=+localStorage.getItem("m2rate")||1}catch(e){}
 let PAUSE=6;try{PAUSE=+localStorage.getItem("m2pause")||6}catch(e){}
 let hfOn=false,hfTimer=null;
+let CAL=1;try{CAL=+localStorage.getItem("m2cal")||1}catch(e){}
+let AUTO=true;try{AUTO=localStorage.getItem("m2auto")!=="0"}catch(e){}
+const nW=t=>(String(t).match(/\S+/g)||[]).length;
+const secs=t=>nW(t)/(2.6*RATE)*CAL+0.3;
+const fmt=x=>{x=Math.max(0,Math.round(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),ss=x%60;return h?`${h} h ${String(m).padStart(2,"0")} min`:`${m}:${String(ss).padStart(2,"0")}`};
+const temaSecs=(t,from=0)=>(SPEECH[t]||[]).slice(from).reduce((a,x)=>a+secs(x),0);
+const cardSecs=c=>secs(plain(c.q))+PAUSE+ansLines(c).reduce((a,x)=>a+secs(x),0)+1.2;
+let uStart=0,uText="";
 let talkI=0,talking=false,talkList=[],RES={},talkT=0,talkBase=0;
 function voice(){const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));return v.find(v=>/es-ES/i.test(v.lang)&&/natural|google|online|neural/i.test(v.name))||v.find(v=>/es-ES/i.test(v.lang))||v[0]||null}
 function plain(t){return String(t).replace(/\{\{(\w+)\}\}/g,(m,k)=>AB[k]||k).replace(/<[^>]+>/g,"").replace(/[«»]/g,"").replace(/·/g,",").replace(/→/g,", ").replace(/−/g,"menos ").replace(/≤/g,"menor o igual que ").replace(/≥/g,"mayor o igual que ").replace(/(\d)\s?D\b/g,"$1 dioptrías").replace(/(\d)\s?mm\b/g,"$1 milímetros").replace(/°/g," grados").replace(/%/g," por ciento")}
@@ -209,8 +226,8 @@ function say(list,onEach,onDone){
   const step=()=>{
     if(!talking||talkI>=talkList.length){const fin=talking;talking=false;updTalk();if(fin&&onDone)onDone();return}
     const u=new SpeechSynthesisUtterance(talkList[talkI]);const v=voice();if(v)u.voice=v;u.lang=v?v.lang:"es-ES";
-    u.rate=RATE;
-    u.onend=()=>{talkI++;if(mode==="aprender")RES[tema]=talkBase+talkI;step()};u.onerror=()=>{talkI++;step()};
+    u.rate=RATE;uStart=Date.now();uText=talkList[talkI];
+    u.onend=()=>{const el=(Date.now()-uStart)/1000,ex=nW(uText)/(2.6*RATE);if(nW(uText)>=8&&el>1){CAL=Math.min(2,Math.max(.5,CAL*.8+(el/ex)*.2));try{localStorage.setItem("m2cal",CAL)}catch(e){}}talkI++;if(mode==="aprender")RES[tema]=talkBase+talkI;step()};u.onerror=()=>{talkI++;step()};
     onEach&&onEach(talkList[talkI]);speechSynthesis.speak(u);updTalk();
   };step();
 }
@@ -244,7 +261,8 @@ function updHf(){const b=$("hfplay");if(b)b.textContent=hfOn?"⏸ Pausa":"▶ Em
 function reveal(){if(cur&&!shown){stopTalk();shown=true;render()}}
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
-  if(t.id==="tkplay"){if(talking){stopTalk()}else{const startAt=(RES[tema]||0)%((SPEECH[tema]||[1]).length);talkBase=startAt;say((SPEECH[tema]||[]).slice(startAt),x=>{const n=$("tknow");if(n)n.textContent=x})}return}
+  if(t.id==="tkplay"){if(talking){stopTalk()}else learnPlay();return}
+  if(t.id==="tkall"){tema=1;RES={};stats();renderLearn();learnPlay();return}
   if(t.id==="tkspk"){sayCard();return}
   if(t.id==="hfplay"){if(hfOn){stopTalk();updHf()}else hfStart();return}
   if(t.id==="hfnext"){const was=hfOn;stopTalk();cur=queue.shift()||null;shown=false;render();if(was)hfStart();return}
@@ -256,12 +274,30 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.classList.contains("rate")){RATE=+e.target.value;try{localStorage.setItem("m2rate",RATE)}catch(x){}}
+  if(e.target.id==="tkauto"){AUTO=e.target.checked;try{localStorage.setItem("m2auto",AUTO?"1":"0")}catch(x){}}
   if(e.target.classList.contains("pz")){PAUSE=+e.target.value;try{localStorage.setItem("m2pause",PAUSE)}catch(x){}}
 });
 document.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){if(!shown){e.preventDefault();reveal()}}
   else if(shown&&["1","2","3"].includes(e.key)) grade(+e.key-1);
 });
+function tick(){
+  const c=$("clk");if(!c)return;
+  const all=[1,2,3,4,5,6,7,8];
+  if(mode==="aprender"){
+    if(!tema){c.textContent=`⏱ Los 8 temas: ${fmt(all.reduce((a,t)=>a+temaSecs(t),0))} a ${String(RATE).replace(".",",")}×`;return}
+    let idx=talking?talkBase+talkI:(RES[tema]||0);
+    let rem=temaSecs(tema,idx+(talking?1:0));
+    if(talking){rem+=Math.max(0,secs(uText)-(Date.now()-uStart)/1000)}
+    const rest=all.filter(t=>t>tema).reduce((a,t)=>a+temaSecs(t),0);
+    c.innerHTML=`⏱ Este tema: <b>${fmt(rem)}</b> · Hasta el final (temas ${tema}–8): <b>${fmt(rem+rest)}</b>`;
+  } else if(mode==="oir"){
+    const list=(cur?[cur]:[]).concat(queue);
+    const tot=list.reduce((a,x)=>a+cardSecs(x),0);
+    c.innerHTML=`⏱ Quedan <b>${fmt(tot)}</b> · ${list.length} tarjetas ${tema?"del tema "+tema:"de todos los temas"}`;
+  } else c.textContent="";
+}
+setInterval(tick,1000);
 let confirmReset=false;
 $("reset").addEventListener("click",()=>{
   if(!confirmReset){confirmReset=true;$("reset").textContent="¿Seguro? Otra vez";setTimeout(()=>{confirmReset=false;$("reset").textContent="Reiniciar"},4000);return}
