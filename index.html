@@ -74,7 +74,7 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 #tkrate{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);color:var(--ink)}
 .tknow{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--mute);max-height:3.2em;overflow:hidden}
 .spk{border:0;background:#ffffff33;color:#fff;border-radius:12px;padding:0 6px;margin-left:4px;min-height:24px;position:relative;z-index:3}
-.hf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hf .b{flex:1;min-height:48px}.hf label{font-size:13px;color:var(--mute)}.hf select{border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);color:var(--ink)}.hfcd{flex-basis:100%;text-align:center;font-weight:800;color:var(--tc);font-size:18px;min-height:22px}
+.hf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hf .b{flex:1 1 28%;min-height:48px;font-size:15px;padding:6px 4px}.hf label{flex:1 1 40%;display:flex;align-items:center;gap:6px}.hf label{font-size:13px;color:var(--mute)}.hf select{border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);color:var(--ink)}.hfcd{flex-basis:100%;text-align:center;font-weight:800;color:var(--tc);font-size:18px;min-height:22px}
 .rate{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);color:var(--ink)}
 .clk{flex-basis:100%;margin:2px 0;font-size:13px;color:var(--ink)}.clk b{color:var(--tc)}.au{flex-basis:100%;font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
 .go{width:100%;margin:12px 0 4px;padding:12px;border-radius:14px}
@@ -189,7 +189,7 @@ function render(){
   <div class="ans"><figure class="rec">${IM[cur.n].map(f=>`<img src="img/${f}" alt="Recorte de tus apuntes">`).join("")}<figcaption>Así está en tus apuntes (pág. ${PG[cur.n]})</figcaption></figure><p class="kp">Respuesta</p><ol>${lines}</ol>${cur.w?`<div class="why"><b>De dónde sale</b>${fx(cur.w)}</div>`:""}${cur.m?`<div class="mn"><b class="h">Regla para recordar</b>${fx(cur.m)}</div>`:""}</div></div>
   <button class="tapzone" aria-label="Ver respuesta"></button>`;
   btns.innerHTML=shown?`<button class="b no" data-g="0">No la sabía<small>vuelve enseguida</small></button><button class="b du" data-g="1">Dudé<small>mañana</small></button><button class="b si" data-g="2">La sabía<small>${(n=>n+(n===1?" día":" días"))(IV[Math.min(IV.length-1,(s?s.b:0)+1)])}</small></button>`:`<button class="b rev" data-r="1">Ver respuesta</button>`;
-  if(mode==="oir"){btns.innerHTML=`<div class="hf"><button class="b rev" id="hfplay">${hfOn?"⏸ Pausa":"▶ Empezar"}</button><button class="b du" id="hfnext">⏭</button><label>Pensar <select class="pz" aria-label="Segundos para pensar">${[3,6,10,15].map(v=>`<option value="${v}"${v===PAUSE?" selected":""}>${v} s</option>`).join("")}</select></label><label>Voz <select class="rate" aria-label="Velocidad">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select></label><span id="hfcd" class="hfcd"></span><span class="clk" id="clk"></span></div>`}
+  if(mode==="oir"){btns.innerHTML=`<div class="hf"><button class="b rev" id="hfplay">${hfOn?"⏸ Pausa":"▶ Empezar"}</button><button class="b si" id="hfnow">⏩ Respuesta</button><button class="b du" id="hfnext">⏭</button><label>Pensar <select class="pz" aria-label="Segundos para pensar">${[0,3,6,10,15].map(v=>`<option value="${v}"${v===PAUSE?" selected":""}>${v} s</option>`).join("")}</select></label><label>Voz <select class="rate" aria-label="Velocidad">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select></label><span id="hfcd" class="hfcd"></span><span class="clk" id="clk"></span></div>`}
 }
 let READ={};try{READ=JSON.parse(localStorage.getItem("m2read")||"{}")}catch(e){}
 function learnPlay(){
@@ -219,7 +219,7 @@ function renderLearn(){
 }
 /* ---- voz (la del dispositivo) ---- */
 let RATE=1;try{RATE=+localStorage.getItem("m2rate")||1}catch(e){}
-let PAUSE=6;try{PAUSE=+localStorage.getItem("m2pause")||6}catch(e){}
+let PAUSE=6;try{const v=localStorage.getItem("m2pause");if(v!==null)PAUSE=+v}catch(e){}
 let hfOn=false,hfTimer=null;
 let CAL=1;try{CAL=+localStorage.getItem("m2cal")||1}catch(e){}
 let AUTO=true;try{AUTO=localStorage.getItem("m2auto")!=="0"}catch(e){}
@@ -253,7 +253,15 @@ function sayCard(){
   say(l);
 }
 const ansLines=c=>{const l=["Respuesta."];c.a.forEach(x=>l.push(plain(x.replace(/^- /,""))));if(c.m)l.push("Regla para recordar: "+plain(c.m));return l};
-function hfStart(){
+let hfRun=null;
+function hfAnswer(){
+  clearInterval(hfTimer);clearTimeout(hfTimer);
+  if(!cur)return;
+  shown=true;render();
+  say(ansLines(cur),null,()=>{hfOn=true;hfTimer=setTimeout(()=>{if(!hfOn)return;HIST.push({c:cur});cur=null;hfRun&&hfRun()},1200)});
+  hfOn=true;updHf();
+}
+function hfStart(startWithAnswer){
   if(!("speechSynthesis" in window)){alert("Este navegador no tiene voz");return}
   stopTalk();hfOn=true;try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   const run=()=>{
@@ -261,13 +269,15 @@ function hfStart(){
     if(!cur){cur=queue.shift()||null;if(!cur){hfOn=false;render();return}}
     shown=false;render();
     say([plain(cur.q)],null,()=>{
-      hfOn=true;let n=PAUSE;const cd=$("hfcd");cd&&(cd.textContent=`Piensa… ${n}`);
-      hfTimer=setInterval(()=>{if(!hfOn){clearInterval(hfTimer);return}n--;const c=$("hfcd");c&&(c.textContent=n>0?`Piensa… ${n}`:"");if(n<=0){clearInterval(hfTimer);shown=true;render();
-        say(ansLines(cur),null,()=>{hfOn=true;hfTimer=setTimeout(()=>{if(!hfOn)return;HIST.push({c:cur});cur=null;run()},1200)});hfOn=true;updHf()}},1000);
+      hfOn=true;
+      if(PAUSE<=0){hfAnswer();return}
+      let n=PAUSE;const cd=$("hfcd");cd&&(cd.textContent=`Piensa… ${n}`);
+      hfTimer=setInterval(()=>{if(!hfOn){clearInterval(hfTimer);return}n--;const c=$("hfcd");c&&(c.textContent=n>0?`Piensa… ${n}`:"");if(n<=0)hfAnswer()},1000);
     });
     hfOn=true;updHf();
   };
-  run();
+  hfRun=run;
+  if(startWithAnswer&&cur)hfAnswer(); else run();
 }
 function updHf(){const b=$("hfplay");if(b)b.textContent=hfOn?"⏸ Pausa":"▶ Empezar"}
 function reveal(){if(cur&&!shown){stopTalk();shown=true;render()}}
@@ -277,6 +287,7 @@ document.addEventListener("click",e=>{
   if(t.id==="tkall"){tema=1;RES={};stats();renderLearn();learnPlay();return}
   if(t.id==="tkspk"){sayCard();return}
   if(t.id==="bk"){back();return}
+  if(t.id==="hfnow"){if(!cur)return;if(shown){/* ya en respuesta: saltar a la siguiente */const was=true;stopTalk();HIST.push({c:cur});cur=queue.shift()||null;shown=false;render();if(cur)hfStart();return}stopTalk();hfStart(true);return}
   if(t.id==="hfplay"){if(hfOn){stopTalk();updHf()}else hfStart();return}
   if(t.id==="hfnext"){const was=hfOn;stopTalk();if(cur)HIST.push({c:cur});cur=queue.shift()||null;shown=false;render();if(was)hfStart();return}
   if(t.dataset.go){READ[tema]=1;try{localStorage.setItem("m2read",JSON.stringify(READ))}catch(e){};mode="hoy";stats();build();return}
