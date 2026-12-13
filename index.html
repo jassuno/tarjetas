@@ -57,6 +57,7 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 .card .band{background:linear-gradient(120deg,var(--tc),var(--tc2));color:#fff;padding:8px 14px;display:flex;justify-content:space-between;font-size:13px;font-weight:600}
 .card .body{flex:1;overflow-y:auto;background:color-mix(in srgb,var(--tc) 5%,var(--card));padding:14px 16px 16px;-webkit-overflow-scrolling:touch}
 .q{font-size:clamp(19px,5vw,24px);line-height:1.28;font-weight:700;margin:0}
+.card .body .q{position:sticky;top:-14px;z-index:3;background:color-mix(in srgb,var(--tc) 5%,var(--card));margin:-14px -16px 0;padding:12px 16px 10px;box-shadow:0 8px 10px -10px rgba(0,0,0,.35)}
 .lens{width:70px;height:70px;margin:22px auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffb0 0 12%,transparent 13%),radial-gradient(circle,color-mix(in srgb,var(--tc) 25%,transparent) 0 58%,transparent 60%);border:4px solid var(--tc)}
 .hint{text-align:center;color:var(--mute);font-size:14px;margin:0}
 .ans{display:none;border-top:2px dashed color-mix(in srgb,var(--tc) 40%,transparent);margin-top:12px;padding-top:10px;animation:foc .35s ease}
@@ -244,9 +245,10 @@ function tickT(p){if(!CURT||!CURT.el||!CURT.el.isConnected)return;const b=docume
   if(h*(CURT.f1-CURT.f0)<=vis*0.45&&CURT.f0===0&&CURT.f1===1)follow(CURT.el);else follow(CURT.el,CURT.f0+(CURT.f1-CURT.f0)*p)}
 setInterval(()=>{if(!talking||!CURT)return;const p=tBP!=null?tBP:Math.min(1,(Date.now()-tS)/1000/tD);tickT(p)},300);
 function follow(el,frac){const b=document.querySelector(".card .body");if(!b||!el)return;const br=b.getBoundingClientRect(),er=el.getBoundingClientRect(),vh=b.clientHeight;
-  if(frac!=null){const tk=b.querySelector(".talk"),off=tk?tk.offsetHeight:0,y=er.top-br.top+er.height*frac,lo=off+(vh-off)*0.08,hi=off+(vh-off)*0.6;if(y<lo||y>hi)b.scrollTo({top:Math.max(0,b.scrollTop+y-(off+(vh-off)*0.2)),behavior:"smooth"});return}
-  const top=er.top-br.top,bot=er.bottom-br.top;if(top>=0&&bot<=vh)return;
-  b.scrollTo({top:Math.max(0,b.scrollTop+(er.height>vh*0.8?top-12:top-(vh-er.height)/2)),behavior:"smooth"})}
+  const tk=b.querySelector(".talk")||(el.classList.contains("q")?null:b.querySelector(".q")),off=tk?tk.offsetHeight-14:0;
+  if(frac!=null){const y=er.top-br.top+er.height*frac,lo=off+(vh-off)*0.08,hi=off+(vh-off)*0.6;if(y<lo||y>hi)b.scrollTo({top:Math.max(0,b.scrollTop+y-(off+(vh-off)*0.2)),behavior:"smooth"});return}
+  const top=er.top-br.top,bot=er.bottom-br.top;if(top>=off&&bot<=vh)return;
+  b.scrollTo({top:Math.max(0,b.scrollTop+(er.height>(vh-off)*0.8?top-off-8:top-off-(vh-off-er.height)/2)),behavior:"smooth"})}
 function say(list,onEach,onDone,tg){
   if(!("speechSynthesis" in window)){alert("Este navegador no tiene voz");return}
   stopTalk();talkList=list;talkI=0;talking=true;talkTg=tg||null;
