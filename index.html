@@ -39,6 +39,16 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 .pill{font-size:12px;padding:4px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
 .pill b{font-size:14px}
 .p1 b{color:#e11d48}.p2 b{color:#2563eb}.p3 b{color:#16a34a}
+.pomo{display:flex;align-items:center;gap:8px;margin:0 2px 8px;padding:6px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.pomo.b{border-color:#16a34a}.pomo.run .pmgo{background:#64748b}
+.pmgo,.pmrs{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;font:inherit;font-size:16px;cursor:pointer}
+.pmgo{background:var(--tc);color:#fff}.pmrs{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.pminfo{flex:1;min-width:0;font-size:14px}.pminfo b{font-weight:800}#pmt{font-variant-numeric:tabular-nums;font-weight:800;font-size:17px;margin-left:4px}#pmn{display:block;color:var(--mute);font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmbar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.pmbar i{display:block;height:100%;width:0;background:var(--tc);transition:width 1s linear}.pomo.b .pmbar i{background:#16a34a}
+.pmov{position:fixed;inset:0;z-index:50;background:rgba(5,12,22,.82);display:flex;align-items:center;justify-content:center;padding:20px}.pmov[hidden]{display:none}
+.pmbox{background:var(--card);color:var(--ink);border-radius:22px;padding:26px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.pmovt{font-size:24px;font-weight:800}.pmovc{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0;color:#16a34a}.pmovs{color:var(--mute);margin-bottom:16px;line-height:1.4}
+.pmovb{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--tc);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}.pmovx{margin-top:10px;background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;padding:8px}
 .temas{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:none}
 .temas::-webkit-scrollbar{display:none}
 .tm{flex:none;scroll-snap-align:start;border:2px solid var(--c);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600;position:relative;overflow:hidden}
@@ -50,6 +60,8 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 .md[aria-pressed=true]{background:var(--tc);color:#fff}
 </style>
 <div class="top"><h1><span>Montaje II</span></h1><a class="pdf" href="https://drive.google.com/file/d/166PvTCyOc4lGQnnrXn05uYKyMWnzGjMk/view?usp=sharing" target="_blank" rel="noopener">Apuntes PDF</a><div id="stats" style="display:flex;gap:4px"></div></div>
+<div class="pomo" id="pomo"><button id="pmgo" class="pmgo">▶</button><div class="pminfo"><b id="pmph">Estudio</b> <span id="pmt">50:00</span><span id="pmn"></span><div class="pmbar"><i id="pmfill"></i></div></div><button id="pmrs" class="pmrs" aria-label="Reiniciar crono">↺</button></div>
+<div class="pmov" id="pmov" hidden><div class="pmbox"><div id="pmovt" class="pmovt"></div><div id="pmovc" class="pmovc"></div><div id="pmovs" class="pmovs"></div><button id="pmovb" class="pmovb"></button><button id="pmovx" class="pmovx">Cerrar</button></div></div>
 <div class="temas" id="temas" role="group" aria-label="Temas"></div>
 <div class="modes" id="modes" role="group" aria-label="Modo de estudio"></div>
 <style>
@@ -354,9 +366,48 @@ $("reset").addEventListener("click",()=>{
   S={};newToday=0;try{localStorage.removeItem("m2new")}catch(e){};save();confirmReset=false;$("reset").textContent="Reiniciar";stats();build();
 });
 function cloudSave(){}
+/* ===== Crono 50/5 ===== */
+const PM_S=50*60e3,PM_B=5*60e3;
+let PM={ph:"s",end:null,left:PM_S,n:0,day:""};
+try{Object.assign(PM,JSON.parse(localStorage.getItem("m2pomo")||"{}"))}catch(e){}
+const pmToday=()=>new Date().toDateString();
+if(PM.day!==pmToday()){PM.n=0;PM.day=pmToday()}
+const pmSave=()=>{try{localStorage.setItem("m2pomo",JSON.stringify(PM))}catch(e){}};
+const pmFmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+const pmHora=ts=>new Date(ts).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+const pmLeft=()=>PM.end?PM.end-Date.now():PM.left;
+function pmBeep(n){try{const A=window.AudioContext||window.webkitAudioContext,a=new A();for(let k=0;k<n;k++){const o=a.createOscillator(),g=a.createGain();o.frequency.value=k%2?660:880;o.connect(g);g.connect(a.destination);const t0=a.currentTime+k*0.35;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.3);o.start(t0);o.stop(t0+0.32)}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}}
+function pmVoice(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";const v=voice();if(v){u.voice=v;u.lang=v.lang};speechSynthesis.speak(u)}catch(e){}}
+function pmShow(kind){const o=$("pmov");o.hidden=false;
+  if(kind==="b"){$("pmovt").textContent="☕ Descanso";$("pmovs").textContent="Bloque "+PM.n+" terminado. Vuelves a estudiar a las "+pmHora(PM.end)+". Levántate, mira a lo lejos y bebe agua.";$("pmovb").textContent="Saltar descanso y estudiar";$("pmovc").style.display=""}
+  else{$("pmovt").textContent="📚 Vuelta al estudio";$("pmovs").textContent="Se acabó el descanso. Si empiezas ahora, estudias hasta las "+pmHora(Date.now()+PM_S)+".";$("pmovb").textContent="▶ Empezar otros 50 min";$("pmovc").style.display="none"}
+  pmDraw()}
+function pmStartStudy(){PM.ph="s";PM.end=Date.now()+PM_S;PM.left=PM_S;pmSave();$("pmov").hidden=true;pmDraw()}
+function pmTick(){if(!PM.end){pmDraw();return}
+  if(pmLeft()>0){pmDraw();return}
+  if(PM.ph==="s"&&PM.end+PM_B<Date.now()){PM.n++;PM.ph="s";PM.end=null;PM.left=PM_S;pmSave();pmBeep(2);pmShow("s");return}
+  if(PM.ph==="s"){PM.n++;PM.ph="b";PM.end=PM.end+PM_B;PM.left=PM_B;pmSave();try{stopTalk()}catch(e){};pmBeep(3);pmVoice("Fin del bloque. Descansa cinco minutos.");pmShow("b")}
+  else{PM.ph="s";PM.end=null;PM.left=PM_S;pmSave();pmBeep(4);pmVoice("Fin del descanso. Vuelve a estudiar.");pmShow("s")}}
+function pmDraw(){const l=pmLeft(),tot=PM.ph==="s"?PM_S:PM_B,run=!!PM.end;
+  $("pomo").classList.toggle("b",PM.ph==="b");$("pomo").classList.toggle("run",run);
+  $("pmph").textContent=PM.ph==="s"?"📚 Estudio":"☕ Descanso";$("pmt").textContent=pmFmt(l);
+  const fin=run?PM.end:Date.now()+l;
+  $("pmn").textContent=(run?"hasta las "+pmHora(fin):(l>=tot?"si empiezas ya, hasta las ":"en pausa · acabaría a las ")+pmHora(fin))+(PM.n?" · bloques hoy: "+PM.n:"");
+  $("pmfill").style.width=(100*(1-l/tot)).toFixed(1)+"%";
+  $("pmgo").textContent=run?"⏸":"▶";$("pmgo").setAttribute("aria-label",run?"Pausar crono":"Empezar crono");
+  if(!$("pmov").hidden&&PM.ph==="b")$("pmovc").textContent=pmFmt(l)}
+$("pmgo").onclick=()=>{if(PM.end){PM.left=pmLeft();PM.end=null}else{PM.end=Date.now()+PM.left}pmSave();pmDraw()};
+$("pmrs").onclick=()=>{PM.ph="s";PM.end=null;PM.left=PM_S;pmSave();$("pmov").hidden=true;pmDraw()};
+$("pmovb").onclick=()=>pmStartStudy();
+$("pmovx").onclick=()=>{$("pmov").hidden=true};
+setInterval(pmTick,1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pmTick()});
+pmTick();
+
 stats(); build();
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+
 </script>
 </body>
 </html>
