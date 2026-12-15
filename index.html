@@ -86,6 +86,7 @@ figure.esq{margin:8px 0 14px}figure.esq figcaption{font-weight:800;margin:0 0 6p
 .lrn h3{scroll-margin-top:120px}
 .lrn .talk{top:0!important}
 .card .body .q{top:0!important;margin-top:0!important}
+.inc{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute)}.ichip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:14px;padding:3px 9px;background:var(--card);color:var(--ink);cursor:pointer;font-size:12.5px}.ichip input{margin:0;width:15px;height:15px;accent-color:var(--tc)}.ichip.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,var(--card))}
 </style>
 </head>
 <body>
@@ -295,7 +296,7 @@ function learnPlay(){
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   say(spT(tema).slice(startAt),x=>{const n=$("tknow");if(n)n.textContent=x},()=>{
     RES[tema]=0;
-    if(FLOW||CHAIN){tstPlay(tema,0);return}
+    if(FLOW||CHAIN){nextPhase(tema,"teo");return}
     if(AUTO&&tema<9&&mode==="aprender"){tema++;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);a&&a.scrollIntoView({inline:"center",block:"nearest"});learnPlay()}
   },spF(tema).slice(startAt).map(f=>()=>trk(document.querySelector(".teo"),f[0],f[1])));
 }
@@ -304,7 +305,7 @@ function renderLearn(){
   if(!tema&&VIEW){renderView();return}
   if(!tema){
     card.className="card";
-    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh"><b>Ruta de cada tema:</b> 1. escúchalo, 2. haz sus tarjetas, 3. escribe sus preguntas cortas. Antes del examen, haz el simulacro.</p><button class="tk big" id="flow">▶ Escuchar todo seguido<small>cada tema: apuntes, test con la respuesta correcta y preguntas cortas</small></button>${FPOS?`<button class="tk" id="flowc" style="width:100%;margin-bottom:10px">⏯ Continuar donde lo dejé (tema ${FPOS.t}${FPOS.ph==="sq"?", preguntas cortas":FPOS.ph==="test"?", test":""})</button>`:""}<div class="xv"><button class="xb" data-view="sim">🎓 Simulacro de examen</button><button class="xb" data-view="datos">🔢 Datos clave</button><button class="xb" data-view="glos">📖 Abreviaturas</button><button class="xb" data-view="esq">🖼️ Esquemas</button></div><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${fmt(temaSecs(t))}</span><em class="rt"><i class="${READ[t]?"ok":""}">${READ[t]?"✓":"1"} Escuchar</i><i class="${tPct(t)>=80?"ok":""}">${tPct(t)>=80?"✓":"2"} Tarjetas ${tPct(t)} %</i><i>3 Preguntas cortas</i></em></button>`).join("")}</div></div>`;
+    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh"><b>Ruta de cada tema:</b> 1. escúchalo, 2. haz sus tarjetas, 3. escribe sus preguntas cortas. Antes del examen, haz el simulacro.</p>${incHTML()}<button class="tk big" id="flow">▶ Escuchar los 9 temas seguidos<small>${incLbl()}</small></button>${FPOS?`<button class="tk" id="flowc" style="width:100%;margin-bottom:10px">⏯ Continuar donde lo dejé (tema ${FPOS.t}${FPOS.ph==="sq"?", preguntas cortas":FPOS.ph==="test"?", test":""})</button>`:""}<div class="xv"><button class="xb" data-view="sim">🎓 Simulacro de examen</button><button class="xb" data-view="datos">🔢 Datos clave</button><button class="xb" data-view="glos">📖 Abreviaturas</button><button class="xb" data-view="esq">🖼️ Esquemas</button></div><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${fmt(temaSecs(t))}</span><em class="rt"><i class="${READ[t]?"ok":""}">${READ[t]?"✓":"1"} Escuchar</i><i class="${tPct(t)>=80?"ok":""}">${tPct(t)>=80?"✓":"2"} Tarjetas ${tPct(t)} %</i><i>3 Preguntas cortas</i></em></button>`).join("")}</div></div>`;
     btns.innerHTML="";return;
   }
   const L=LEARN[tema];
@@ -315,7 +316,7 @@ function renderLearn(){
   const num=id=>secs.findIndex(x=>x[0]===id)+1;
   const play=ph=>`<button class="secplay" data-from="${ph}" aria-label="Escuchar desde aquí">▶</button>`;
   card.innerHTML=`<div class="body lrn">
-  <div class="talk"><div class="trow"><button class="tk" id="tkplay">▶ Escuchar el tema</button><select class="rate" aria-label="Velocidad de la voz">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select><button class="opt" data-opt="1" aria-expanded="${OPTS}" aria-label="Opciones de lectura">⚙</button></div><div class="opts"${OPTS?"":" hidden"}><label class="au"><input type="checkbox" class="jv"${JUSTV?" checked":""}> Leer justificaciones («De dónde sale», «Para entenderlo», correcciones)</label><label class="au"><input type="checkbox" id="tkauto"${AUTO?" checked":""}> Al acabar, seguir con el tema siguiente</label></div><nav class="secnav" aria-label="Apartados del tema">${secs.map(([id,n])=>`<button data-goto="${id}">${num(id)}. ${n}</button>`).join("")}</nav><p class="clk" id="clk"></p><p id="tknow" class="tknow"></p></div>
+  <div class="talk"><div class="trow"><button class="tk" id="tkplay">▶ Escuchar el tema</button><select class="rate" aria-label="Velocidad de la voz">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select><button class="opt" data-opt="1" aria-expanded="${OPTS}" aria-label="Opciones de lectura">⚙</button></div><div class="opts"${OPTS?"":" hidden"}><label class="au"><input type="checkbox" class="jv"${JUSTV?" checked":""}> Leer justificaciones («De dónde sale», «Para entenderlo», correcciones)</label><label class="au"><input type="checkbox" id="tkauto"${AUTO?" checked":""}> Al acabar, seguir con el tema siguiente</label></div>${incHTML()}<nav class="secnav" aria-label="Apartados del tema">${secs.map(([id,n])=>`<button data-goto="${id}">${num(id)}. ${n}</button>`).join("")}</nav><p class="clk" id="clk"></p><p id="tknow" class="tknow"></p></div>
   ${hasE?`<h3 id="s-esq">${num("s-esq")}. Esquemas para verlo de un vistazo</h3>${ESQ.filter(x=>x.t===tema).map(esqHTML).join("")}`:""}
   <h3 id="s-res">${num("s-res")}. Resumen de una hoja</h3>${L.hoja.map(pic).join("")}
   <h3 id="s-teo">${num("s-teo")}. Apuntes completos ${play("teo")}</h3><div class="teo">${L.teoria.map(pic).join("")}</div>
@@ -333,11 +334,11 @@ function shortHTML(t){const L=SHORT[t]||[];if(!L.length)return"";
 let SQ=null,FLOW=false;
 let FPOS=null;try{FPOS=JSON.parse(localStorage.getItem("m2flow")||"null")}catch(e){}
 function flowSave(){if(!FLOW)return;FPOS={t:tema,ph:SQ?"sq":TST?"test":"teo",i:SQ?SQ.k:TST?TST.k:(talking?talkBase+talkI:(RES[tema]||0))};try{localStorage.setItem("m2flow",JSON.stringify(FPOS))}catch(e){}}
-function flowStart(pos){FLOW=true;VIEW=null;mode="aprender";const P=pos||{t:1,ph:"teo",i:0};tema=P.t;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);a&&a.scrollIntoView({inline:"center",block:"nearest"});
+function flowStart(pos){FLOW=true;VIEW=null;mode="aprender";const P=pos||{t:1,ph:firstPh(),i:0};tema=P.t;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);a&&a.scrollIntoView({inline:"center",block:"nearest"});
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
-  if(P.ph==="sq")sqPlay(P.t,P.i,false);else if(P.ph==="test")tstPlay(P.t,P.i);else{RES[P.t]=P.i;learnPlay()}}
+  runPhase(P.t,P.ph,P.i)}
 function flowEnd(){FLOW=false;FPOS=null;try{localStorage.removeItem("m2flow")}catch(e){}}
-const flowSecs=()=>[1,2,3,4,5,6,7,8,9].reduce((a,t)=>a+temaSecs(t)+tstSecs(t)+sqSecs(t),0);
+const flowSecs=()=>[1,2,3,4,5,6,7,8,9].reduce((a,t)=>a+(INC.teo?temaSecs(t):0)+(INC.test?tstSecs(t):0)+(INC.sq?sqSecs(t):0),0);
 const sqAns=(t,k)=>{const x=SHORT[t][k];let i=0,j=0;const L=["Respuesta modelo."];x[1].forEach(([l,tx])=>{if(l===0){i++;j=0;L.push(i+". "+plain(tx))}else{j++;L.push(i+"."+j+". "+plain(tx))}});L.push("Lo que no puede faltar: "+x[2].split(" · ").map(plain).join("; ")+".");L.push("Regla para recordar: "+plain(x[3]));return L};
 const sqQ=(t,k)=>"Pregunta "+t+"."+(k+1)+". "+plain(SHORT[t][k][0]);
 const sqSecs=t=>(SHORT[t]||[]).reduce((a,x,k)=>a+secs(sqQ(t,k))+PAUSE+sqAns(t,k).reduce((b,y)=>b+secs(y),0)+1.5,0);
@@ -449,7 +450,7 @@ const tstSecs=t=>TQ(t).reduce((a,c,k)=>a+tstItem(t,k).reduce((b,y)=>b+secs(y),0)
 let TST=null;
 function tstPlay(t,k){
   const L=TQ(t);
-  if(k>=L.length){TST=null;if(FLOW||CHAIN){if((SHORT[t]||[]).length){sqPlay(t,0,false)}else nextTema(t)}return}
+  if(k>=L.length){TST=null;if(FLOW||CHAIN)nextPhase(t,"test");return}
   if(tema!==t){tema=t;stats();renderLearn()}
   const st={t,k};const el=()=>document.querySelector(`.ti[data-ti="${k}"]`);
   const now=x=>{const n=$("tknow");if(n)n.textContent=x};now("Test "+t+"."+(k+1));
@@ -458,9 +459,18 @@ function tstPlay(t,k){
   TST=st;
 }
 let CHAIN=false;
-function nextTema(t){if(FLOW||(CHAIN&&AUTO)){if(t<9){tema=t+1;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);RES[tema]=0;setTimeout(()=>{if(FLOW||CHAIN)learnPlay()},300);return}}flowEnd();CHAIN=false;sqStop()}
+let INC={teo:true,test:true,sq:true};try{Object.assign(INC,JSON.parse(localStorage.getItem("m2inc")||"{}"))}catch(e){}
+const PHS=["teo","test","sq"];
+const hasPh=(t,ph)=>ph==="sq"?(SHORT[t]||[]).length>0:true;
+const firstPh=()=>PHS.find(p=>INC[p])||"teo";
+const incLbl=()=>PHS.filter(p=>INC[p]).map(p=>({teo:"apuntes",test:"test",sq:"preguntas cortas"})[p]).join(" + ");
+const incHTML=()=>`<div class="inc" role="group" aria-label="Qué escuchar"><span>Escuchar:</span>${[["teo","Apuntes"],["test","Test"],["sq","Preguntas"]].map(([k,l])=>`<label class="ichip${INC[k]?" on":""}"><input type="checkbox" class="incb" data-inc="${k}"${INC[k]?" checked":""}> ${l}</label>`).join("")}</div>`;
+function runPhase(t,ph,i){if(!hasPh(t,ph)){nextPhase(t,ph);return}if(tema!==t){tema=t;stats();renderLearn()}
+  if(ph==="teo"){RES[t]=i||0;learnPlay()}else if(ph==="test")tstPlay(t,i||0);else sqPlay(t,i||0,false)}
+function nextPhase(t,ph){const n=PHS.slice(PHS.indexOf(ph)+1).find(p=>INC[p]&&hasPh(t,p));if(n)runPhase(t,n,0);else nextTema(t)}
+function nextTema(t){if(FLOW||(CHAIN&&AUTO)){if(t<9){tema=t+1;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);RES[tema]=0;setTimeout(()=>{if(FLOW||CHAIN)runPhase(tema,firstPh(),0)},300);return}}flowEnd();CHAIN=false;sqStop()}
 function playFrom(ph,i){stopTalk();CHAIN=true;try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
-  if(ph==="test")tstPlay(tema,i||0);else if(ph==="sq")sqPlay(tema,i||0,false);else{RES[tema]=i||0;learnPlay()}}
+  runPhase(tema,ph,i)}
 let USCR=0;
 /* ---- voz (la del dispositivo) ---- */
 let RATE=1;try{RATE=+localStorage.getItem("m2rate")||1}catch(e){}
@@ -560,7 +570,7 @@ document.addEventListener("click",e=>{
   if(t.dataset&&t.dataset.opt){OPTS=!OPTS;try{localStorage.setItem("m2opts",OPTS?"1":"0")}catch(x){};document.querySelectorAll(".opts").forEach(o=>o.hidden=!OPTS);document.querySelectorAll("[data-opt]").forEach(o=>o.setAttribute("aria-expanded",OPTS));return}
   if(t.id==="flow"){if(FLOW&&(talking||SQ)){stopTalk();FLOW=false}else{stopTalk();flowStart(null)}return}
   if(t.id==="flowc"){stopTalk();flowStart(FPOS);return}
-  if(t.id==="tkplay"){if(talking||SQ||TST){stopTalk();FLOW=false;CHAIN=false}else playFrom("teo",RES[tema]||0);return}
+  if(t.id==="tkplay"){if(talking||SQ||TST){stopTalk();FLOW=false;CHAIN=false}else{const f=firstPh();playFrom(f,f==="teo"?(RES[tema]||0):0)}return}
   if(t.dataset&&t.dataset.from){if(TST||SQ||talking){stopTalk();CHAIN=false;FLOW=false}else playFrom(t.dataset.from,0);return}
   if(t.dataset&&t.dataset.goto){USCR=Date.now()+12000;const el=document.getElementById(t.dataset.goto),b=document.querySelector(".card .body"),tk=document.querySelector(".lrn .talk");if(el&&b){const go=sm=>b.scrollTo({top:b.scrollTop+el.getBoundingClientRect().top-b.getBoundingClientRect().top-(tk?tk.offsetHeight:0)-6,behavior:sm?"smooth":"auto"});go(1);setTimeout(()=>go(0),700);setTimeout(()=>go(0),1600)}return}
   if(t.id==="sqplay"){if(SQ||talking){stopTalk();FLOW=false}else sqPlay(tema,0,false);return}
@@ -583,6 +593,7 @@ document.addEventListener("change",e=>{
   if(e.target.classList.contains("apv")){APUV=e.target.checked;try{localStorage.setItem("m2apun",APUV?"1":"0")}catch(x){};document.querySelectorAll(".apv").forEach(c=>c.checked=APUV)}
   if(e.target.classList.contains("jv")){JUSTV=e.target.checked;try{localStorage.setItem("m2just",JUSTV?"1":"0")}catch(x){};RES={};document.querySelectorAll(".jv").forEach(c=>c.checked=JUSTV)}
   if(e.target.id==="tkauto"){AUTO=e.target.checked;try{localStorage.setItem("m2auto",AUTO?"1":"0")}catch(x){}}
+  if(e.target.classList.contains("incb")){const k=e.target.dataset.inc;INC[k]=e.target.checked;if(!PHS.some(p=>INC[p])){INC[k]=true;e.target.checked=true}try{localStorage.setItem("m2inc",JSON.stringify(INC))}catch(x){};document.querySelectorAll(".incb").forEach(c=>{c.checked=INC[c.dataset.inc];c.parentElement.classList.toggle("on",c.checked)});const sm=document.querySelector("#flow small");if(sm)sm.textContent=incLbl();tick();return}
   if(e.target.id==="glhide"){GLOSHIDE=e.target.checked;renderView();}
   if(e.target.classList.contains("simchk")&&SIM){SIM.chk[+e.target.dataset.j]=e.target.checked}
   if(e.target.id==="tsel"){const a=document.querySelector(`.tm[data-t="${e.target.value}"]`);a&&a.click();return}
@@ -612,14 +623,14 @@ function tick(){
   const all=[1,2,3,4,5,6,7,8,9];
   if(mode==="aprender"){
     if(!tema&&VIEW==="datos"){const [L,T]=dkList();let i=0;if(talking){i=talkI+(L.length-talkList.length)}const r=L.slice(i).reduce((x,y)=>x+secs(y),0);c.innerHTML=`⏱ ${talking?"Quedan":"Lectura completa"}: <b>${fmt(r)}</b>, ${finAt(r)}`;return}
-    if(TST){const L=TQ(TST.t);let r=0;for(let k=TST.k;k<L.length;k++)r+=tstItem(TST.t,k).reduce((a,y)=>a+secs(y),0)+0.6;r+=sqSecs(TST.t);c.innerHTML=`⏱ Test y preguntas <b>${fmt(r)}</b> ${finAt(r)}`;return}
+    if(TST){const L=TQ(TST.t);let r=0;for(let k=TST.k;k<L.length;k++)r+=tstItem(TST.t,k).reduce((a,y)=>a+secs(y),0)+0.6;if(INC.sq)r+=sqSecs(TST.t);c.innerHTML=`⏱ ${INC.sq?"Test y preguntas":"Test"} <b>${fmt(r)}</b> ${finAt(r)}`;return}
     if(SQ){const [r,rest]=sqRem();c.innerHTML=`⏱ Preguntas <b>${fmt(r)}</b> ${finAt(r)}`+(rest?`<br>${FLOW?"Hasta acabar todo":"Hasta el 9"}: <b>${fmt(r+rest)}</b> ${finAt(r+rest)}`:"");return}
     if(!tema){const a=all.reduce((x,t)=>x+temaSecs(t),0),q=all.reduce((x,t)=>x+sqSecs(t),0);const f=flowSecs();c.innerHTML=`⏱ Todo seguido: <b>${fmt(f)}</b> a ${String(RATE).replace(".",",")}× ${finAt(f)}`;return}
     let idx=talking?talkBase+talkI:(RES[tema]||0);
     let rem=temaSecs(tema,idx+(talking?1:0));
     if(talking){rem+=Math.max(0,secs(uText)-(Date.now()-uStart)/1000)}
     const rest=all.filter(t=>t>tema).reduce((a,t)=>a+temaSecs(t),0);
-    const rq=(FLOW||CHAIN)?[1,2,3,4,5,6,7,8,9].filter(t=>t>=tema).reduce((a,t)=>a+sqSecs(t)+tstSecs(t),0):0;c.innerHTML=`⏱ Tema <b>${fmt(rem)}</b> ${finAt(rem)}${rest||rq?`<br>${FLOW?"Hasta acabar todo":"Hasta el 9"}: <b>${fmt(rem+rest+rq)}</b> ${finAt(rem+rest+rq)}`:""}`;
+    const rq=(FLOW||CHAIN)?[1,2,3,4,5,6,7,8,9].filter(t=>t>=tema).reduce((a,t)=>a+(INC.sq?sqSecs(t):0)+(INC.test?tstSecs(t):0),0):0;c.innerHTML=`⏱ Tema <b>${fmt(rem)}</b> ${finAt(rem)}${rest||rq?`<br>${FLOW?"Hasta acabar todo":"Hasta el 9"}: <b>${fmt(rem+rest+rq)}</b> ${finAt(rem+rest+rq)}`:""}`;
   } else if(mode==="oir"){
     const list=(cur?[cur]:[]).concat(queue);
     const tot=list.reduce((a,x)=>a+cardSecs(x),0);
