@@ -97,6 +97,12 @@ figure.esq{margin:8px 0 14px}figure.esq figcaption{font-weight:800;margin:0 0 6p
 .ti .ta>li::marker{color:var(--n2);font-weight:800}.ti .ta>li.sub::marker{color:var(--n3)}
 .sqa .l0 .n{color:var(--n2)!important}.sqa .l1 .n{color:var(--n3)!important}.sqa .l1{color:var(--n3)}
 .ans .mn,.ti .tw{border-left-color:var(--n5)}.ans .mn .h{color:var(--n5)!important}.ans .why b{color:var(--n4)}.ans .why{border-left:4px solid var(--n4)}
+
+/* ===== Por dónde va leyendo ===== */
+.rdg{background:color-mix(in srgb,#facc15 38%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,#facc15 70%,transparent),-6px 0 0 0 #f59e0b;border-radius:6px;transition:background .25s,box-shadow .25s;scroll-margin:80px}
+.rband{position:absolute;left:0;right:0;mix-blend-mode:multiply;background:color-mix(in srgb,#facc15 30%,transparent);border-top:2px solid #f59e0b;border-bottom:2px solid #f59e0b;pointer-events:none;transition:top .3s linear;z-index:2}
+.rband i{position:absolute;left:-2px;top:50%;transform:translateY(-50%);color:#f59e0b;font-style:normal;font-size:16px;text-shadow:0 0 3px #fff}
+.tknow{color:var(--ink,#111)!important;font-weight:700;background:color-mix(in srgb,#facc15 30%,transparent);border-left:4px solid #f59e0b;padding:2px 6px!important;border-radius:4px}.tknow:not(:empty)::before{content:"🔊 "}
 </style>
 </head>
 <body>
@@ -500,10 +506,22 @@ function voice(){const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lan
 function plain(t){return String(t).replace(/\{\{(\w+)\}\}/g,(m,k)=>AB[k]||k).replace(/<[^>]+>/g,"").replace(/[«»]/g,"").replace(/·/g,",").replace(/→/g,", ").replace(/−/g,"menos ").replace(/≤/g,"menor o igual que ").replace(/≥/g,"mayor o igual que ").replace(/(\d)\s?D\b/g,"$1 dioptrías").replace(/(\d)\s?mm\b/g,"$1 milímetros").replace(/°/g," grados").replace(/%/g," por ciento")}
 let talkTg=null,CURT=null,tS=0,tD=1,tBP=null;
 function trk(el,f0,f1){CURT=el?{el,f0:f0==null?0:f0,f1:f1==null?1:f1}:null;tickT(0)}
-function tickT(p){if(!CURT||!CURT.el||!CURT.el.isConnected)return;const b=document.querySelector(".card .body");if(!b)return;
+let RDG=null;
+function rdClear(){if(RDG){RDG.classList.remove("rdg");RDG=null}document.querySelectorAll(".rband").forEach(x=>x.remove())}
+function rdMark(el,fr){if(!el||!el.isConnected)return;
+  const R0=el.getBoundingClientRect();if(el.matches(".rec,.teo")||(R0.height>160&&el.querySelector("img")&&!el.querySelector("li,p,.l0"))){
+    let bd=el.querySelector(".rband");if(!bd){bd=document.createElement("div");bd.className="rband";bd.innerHTML="<i>▶</i>";if(getComputedStyle(el).position==="static")el.style.position="relative";el.appendChild(bd)}
+    const H=el.getBoundingClientRect().height||1,bh=Math.min(H,Math.max(30,Math.min(60,H*.18)));bd.style.height=bh+"px";bd.style.top=Math.max(0,Math.min(H-bh,H*fr-bh/2))+"px";
+    if(RDG&&RDG!==el){RDG.classList.remove("rdg")}RDG=null;return}
+  document.querySelectorAll(".rband").forEach(x=>x.remove());
+  let t=el;const r=el.getBoundingClientRect();
+  if(r.height>160){const y=r.top+r.height*fr;const c=[...el.querySelectorAll("li,p,h3,h4,h5,tr,summary,.l0,.l1,.sqk,.mn,.kp,div")].filter(x=>{const q=x.getBoundingClientRect();return q.height>0&&q.height<170&&q.top<=y+3&&q.bottom>=y-3});
+    if(c.length)t=c.reduce((a,b)=>b.getBoundingClientRect().height<a.getBoundingClientRect().height?b:a)}
+  if(t!==RDG){if(RDG)RDG.classList.remove("rdg");RDG=t;t.classList.add("rdg")}}
+function tickT(p){if(!CURT||!CURT.el||!CURT.el.isConnected)return;rdMark(CURT.el,CURT.f0+(CURT.f1-CURT.f0)*p);const b=document.querySelector(".card .body");if(!b)return;
   const tk=b.querySelector(".talk"),vis=b.clientHeight-(tk?tk.offsetHeight:0),h=CURT.el.getBoundingClientRect().height;
   if(h*(CURT.f1-CURT.f0)<=vis*0.45&&CURT.f0===0&&CURT.f1===1)follow(CURT.el);else follow(CURT.el,CURT.f0+(CURT.f1-CURT.f0)*p)}
-setInterval(()=>{if(!talking||!CURT)return;const p=tBP!=null?tBP:Math.min(1,(Date.now()-tS)/1000/tD);tickT(p)},300);
+setInterval(()=>{if(!talking){if(RDG||document.querySelector(".rband"))rdClear();return}if(!CURT)return;const p=tBP!=null?tBP:Math.min(1,(Date.now()-tS)/1000/tD);tickT(p)},300);
 function scrollerOf(){const b=document.querySelector(".card .body");if(b&&b.scrollHeight>b.clientHeight+4)return b;return null}
 function follow(el,frac){if(!el||Date.now()<USCR)return;const b=scrollerOf();
   let top0,vh,cur;if(b){const br=b.getBoundingClientRect();top0=br.top;vh=b.clientHeight;cur=b.scrollTop}else{top0=0;const bar=document.querySelector(".bar");vh=innerHeight-(bar?bar.getBoundingClientRect().height:0);cur=scrollY}
