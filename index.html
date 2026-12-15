@@ -103,6 +103,7 @@ figure.esq{margin:8px 0 14px}figure.esq figcaption{font-weight:800;margin:0 0 6p
 .rband{position:absolute;left:0;right:0;mix-blend-mode:multiply;background:color-mix(in srgb,#facc15 30%,transparent);border-top:2px solid #f59e0b;border-bottom:2px solid #f59e0b;pointer-events:none;transition:top .3s linear;z-index:2}
 .rband i{position:absolute;left:-2px;top:50%;transform:translateY(-50%);color:#f59e0b;font-style:normal;font-size:16px;text-shadow:0 0 3px #fff}
 .tknow{color:var(--ink,#111)!important;font-weight:700;background:color-mix(in srgb,#facc15 30%,transparent);border-left:4px solid #f59e0b;padding:2px 6px!important;border-radius:4px}.tknow:not(:empty)::before{content:"🔊 "}
+.incl{font-size:11.5px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -652,14 +653,17 @@ function tick(){
   const all=[1,2,3,4,5,6,7,8,9];
   if(mode==="aprender"){
     if(!tema&&VIEW==="datos"){const [L,T]=dkList();let i=0;if(talking){i=talkI+(L.length-talkList.length)}const r=L.slice(i).reduce((x,y)=>x+secs(y),0);c.innerHTML=`⏱ ${talking?"Quedan":"Lectura completa"}: <b>${fmt(r)}</b>, ${finAt(r)}`;return}
-    if(TST){const L=TQ(TST.t);let r=0;for(let k=TST.k;k<L.length;k++)r+=tstItem(TST.t,k).reduce((a,y)=>a+secs(y),0)+0.6;if(INC.sq)r+=sqSecs(TST.t);c.innerHTML=`⏱ ${INC.sq?"Test y preguntas":"Test"} <b>${fmt(r)}</b> ${finAt(r)}`;return}
-    if(SQ){const [r,rest]=sqRem();c.innerHTML=`⏱ Preguntas <b>${fmt(r)}</b> ${finAt(r)}`+(rest?`<br>${FLOW?"Hasta acabar todo":"Hasta el 9"}: <b>${fmt(r+rest)}</b> ${finAt(r+rest)}`:"");return}
-    if(!tema){const a=all.reduce((x,t)=>x+temaSecs(t),0),q=all.reduce((x,t)=>x+sqSecs(t),0);const f=flowSecs();c.innerHTML=`⏱ Todo seguido: <b>${fmt(f)}</b> a ${String(RATE).replace(".",",")}× ${finAt(f)}`;return}
-    let idx=talking?talkBase+talkI:(RES[tema]||0);
-    let rem=temaSecs(tema,idx+(talking?1:0));
-    if(talking){rem+=Math.max(0,secs(uText)-(Date.now()-uStart)/1000)}
-    const rest=all.filter(t=>t>tema).reduce((a,t)=>a+temaSecs(t),0);
-    const rq=(FLOW||CHAIN)?[1,2,3,4,5,6,7,8,9].filter(t=>t>=tema).reduce((a,t)=>a+(INC.sq?sqSecs(t):0)+(INC.test?tstSecs(t):0),0):0;c.innerHTML=`⏱ Tema <b>${fmt(rem)}</b> ${finAt(rem)}${rest||rq?`<br>${FLOW?"Hasta acabar todo":"Hasta el 9"}: <b>${fmt(rem+rest+rq)}</b> ${finAt(rem+rest+rq)}`:""}`;
+    const cfg=t=>(INC.teo?temaSecs(t):0)+(INC.test?tstSecs(t):0)+(INC.sq?sqSecs(t):0);
+    const incL=[INC.teo&&"Apuntes",INC.test&&"Test",INC.sq&&"Preguntas"].filter(Boolean).join(" + ");
+    if(!tema&&!TST&&!SQ){const f=flowSecs();c.innerHTML=`⏱ Todo (${incL}): <b>${fmt(f)}</b> a ${String(RATE).replace(".",",")}× ${finAt(f)}`;return}
+    let rem=0,t0=tema;
+    if(TST){t0=TST.t;const L=TQ(t0);for(let k=TST.k;k<L.length;k++)rem+=tstItem(t0,k).reduce((a,y)=>a+secs(y),0)+0.6;if(INC.sq)rem+=sqSecs(t0)}
+    else if(SQ){t0=SQ.t||tema;rem=sqRem()[0]}
+    else{let idx=talking?talkBase+talkI:(RES[tema]||0);
+      if(INC.teo){rem=temaSecs(tema,idx+(talking?1:0));if(talking)rem+=Math.max(0,secs(uText)-(Date.now()-uStart)/1000)}
+      rem+=(INC.test?tstSecs(tema):0)+(INC.sq?sqSecs(tema):0)}
+    const rest=all.filter(t=>t>t0).reduce((a,t)=>a+(SQ&&SQ.all&&!FLOW?sqSecs(t):cfg(t)),0);
+    c.innerHTML=`<span class="incl">${incL}</span><br>⏱ Tema ${t0}: <b>${fmt(rem)}</b> ${finAt(rem)}${rest?`<br>⏱ Hasta el tema 9: <b>${fmt(rem+rest)}</b> ${finAt(rem+rest)}`:""}`;
   } else if(mode==="oir"){
     const list=(cur?[cur]:[]).concat(queue);
     const tot=list.reduce((a,x)=>a+cardSecs(x),0);
