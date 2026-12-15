@@ -44,7 +44,7 @@ small.ab{font-size:.68em;color:var(--mute);font-style:italic;font-weight:400}
 .b{min-height:46px!important}.foot{padding:2px 2px 0!important;font-size:11.5px!important;min-height:0}.foot #reset{min-height:28px;padding:2px 8px}
 .lrn .talk{padding:6px 0 4px!important}
 .trow{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}.trow .tk{flex:1 1 auto;padding:8px 8px!important;font-size:14px!important;min-height:40px;white-space:nowrap}
-.trow .rate{flex:0 0 auto}.opt{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;color:var(--ink)}
+.trow .rate{flex:0 0 auto}.trow .skp{font-size:17px;padding:0}.trow .tk{min-width:0;overflow:hidden;text-overflow:ellipsis}.opt{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;color:var(--ink)}
 .opts{margin:6px 0 2px}.opts[hidden]{display:none}
 .lrn .clk,.hf .clk{margin:4px 0 0!important;font-size:12.5px!important;line-height:1.3}
 .tknow{margin:2px 0 0!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
@@ -323,7 +323,7 @@ function renderLearn(){
   if(!tema&&VIEW){renderView();return}
   if(!tema){
     card.className="card";
-    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh"><b>Ruta de cada tema:</b> 1. escúchalo, 2. haz sus tarjetas, 3. escribe sus preguntas cortas. Antes del examen, haz el simulacro.</p>${incHTML()}<button class="tk big" id="flow">▶ Escuchar los 9 temas seguidos<small>${incLbl()}</small></button>${FPOS?`<button class="tk" id="flowc" style="width:100%;margin-bottom:10px">⏯ Continuar donde lo dejé (tema ${FPOS.t}${FPOS.ph==="sq"?", preguntas cortas":FPOS.ph==="test"?", test":""})</button>`:""}<div class="xv"><button class="xb" data-view="sim">🎓 Simulacro de examen</button><button class="xb" data-view="datos">🔢 Datos clave</button><button class="xb" data-view="glos">📖 Abreviaturas</button><button class="xb" data-view="esq">🖼️ Esquemas</button></div><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${fmt(temaSecs(t))}</span><em class="rt"><i class="${READ[t]?"ok":""}">${READ[t]?"✓":"1"} Escuchar</i><i class="${tPct(t)>=80?"ok":""}">${tPct(t)>=80?"✓":"2"} Tarjetas ${tPct(t)} %</i><i>3 Preguntas cortas</i></em></button>`).join("")}</div></div>`;
+    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh"><b>Ruta de cada tema:</b> 1. escúchalo, 2. haz sus tarjetas, 3. escribe sus preguntas cortas. Antes del examen, haz el simulacro.</p>${incHTML()}<button class="tk big" id="flow">▶ Escuchar los 9 temas seguidos<small>${incLbl()}</small></button>${(LASTP||FPOS)?`<button class="tk" id="flowc" style="width:100%;margin-bottom:10px">⏯ Continuar donde lo dejé (${posLbl(LASTP||FPOS)})</button>`:""}<div class="xv"><button class="xb" data-view="sim">🎓 Simulacro de examen</button><button class="xb" data-view="datos">🔢 Datos clave</button><button class="xb" data-view="glos">📖 Abreviaturas</button><button class="xb" data-view="esq">🖼️ Esquemas</button></div><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${fmt(temaSecs(t))}</span><em class="rt"><i class="${READ[t]?"ok":""}">${READ[t]?"✓":"1"} Escuchar</i><i class="${tPct(t)>=80?"ok":""}">${tPct(t)>=80?"✓":"2"} Tarjetas ${tPct(t)} %</i><i>3 Preguntas cortas</i></em></button>`).join("")}</div></div>`;
     btns.innerHTML="";return;
   }
   const L=LEARN[tema];
@@ -334,7 +334,7 @@ function renderLearn(){
   const num=id=>secs.findIndex(x=>x[0]===id)+1;
   const play=ph=>`<button class="secplay" data-from="${ph}" aria-label="Escuchar desde aquí">▶</button>`;
   card.innerHTML=`<div class="body lrn">
-  <div class="talk"><div class="trow"><button class="tk" id="tkplay">▶ Escuchar el tema</button><select class="rate" aria-label="Velocidad de la voz">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select><button class="opt" data-opt="1" aria-expanded="${OPTS}" aria-label="Opciones de lectura">⚙</button></div><div class="opts"${OPTS?"":" hidden"}><label class="au"><input type="checkbox" class="jv"${JUSTV?" checked":""}> Leer justificaciones («De dónde sale», «Para entenderlo», correcciones)</label><label class="au"><input type="checkbox" id="tkauto"${AUTO?" checked":""}> Al acabar, seguir con el tema siguiente</label></div>${incHTML()}<nav class="secnav" aria-label="Apartados del tema">${secs.map(([id,n])=>`<button data-goto="${id}">${num(id)}. ${n}</button>`).join("")}</nav><p class="clk" id="clk"></p><p id="tknow" class="tknow"></p></div>
+  <div class="talk"><div class="trow"><button class="tk" id="tkplay">${POS[tema]?"▶ Continuar":"▶ Escuchar el tema"}</button><button class="opt skp" id="tkprev" aria-label="Retroceder">⏮</button><button class="opt skp" id="tknext" aria-label="Avanzar">⏭</button><select class="rate" aria-label="Velocidad de la voz">${[0.9,1,1.25,1.5,1.75,2].map(v=>`<option value="${v}"${v===RATE?" selected":""}>${String(v).replace(".",",")}×</option>`).join("")}</select><button class="opt" data-opt="1" aria-expanded="${OPTS}" aria-label="Opciones de lectura">⚙</button></div><div class="opts"${OPTS?"":" hidden"}><label class="au"><input type="checkbox" class="jv"${JUSTV?" checked":""}> Leer justificaciones («De dónde sale», «Para entenderlo», correcciones)</label><label class="au"><input type="checkbox" id="tkauto"${AUTO?" checked":""}> Al acabar, seguir con el tema siguiente</label></div>${incHTML()}<nav class="secnav" aria-label="Apartados del tema">${secs.map(([id,n])=>`<button data-goto="${id}">${num(id)}. ${n}</button>`).join("")}</nav><p class="clk" id="clk"></p><p id="tknow" class="tknow"></p></div>
   ${hasE?`<h3 id="s-esq">${num("s-esq")}. Esquemas para verlo de un vistazo</h3>${ESQ.filter(x=>x.t===tema).map(esqHTML).join("")}`:""}
   <h3 id="s-res">${num("s-res")}. Resumen de una hoja</h3>${L.hoja.map(pic).join("")}
   <h3 id="s-teo">${num("s-teo")}. Apuntes completos ${play("teo")}</h3><div class="teo">${L.teoria.map(pic).join("")}</div>
@@ -351,6 +351,11 @@ function shortHTML(t){const L=SHORT[t]||[];if(!L.length)return"";
 /* ---- preguntas cortas en voz ---- */
 let SQ=null,FLOW=false;
 let FPOS=null;try{FPOS=JSON.parse(localStorage.getItem("m2flow")||"null")}catch(e){}
+let POS={},LASTP=null;try{POS=JSON.parse(localStorage.getItem("m2pos")||"{}");LASTP=JSON.parse(localStorage.getItem("m2last")||"null")}catch(e){}
+function posStore(){try{localStorage.setItem("m2pos",JSON.stringify(POS));localStorage.setItem("m2last",JSON.stringify(LASTP))}catch(e){}}
+function posSave(){if(!(talking||SQ||TST)||mode!=="aprender")return;const t=SQ?SQ.t:TST?TST.t:tema;if(!t)return;const ph=SQ?"sq":TST?"test":"teo",i=SQ?SQ.k:TST?TST.k:talkBase+talkI;POS[t]={ph,i};LASTP={t,ph,i,flow:!!FLOW};posStore()}
+function posDone(t){delete POS[t];if(LASTP&&LASTP.t===t&&!FLOW)LASTP=null;posStore()}
+const posLbl=P=>"tema "+P.t+", "+(P.ph==="sq"?"pregunta corta "+(P.i+1):P.ph==="test"?"test "+(P.i+1):"apuntes");
 function flowSave(){if(!FLOW)return;FPOS={t:tema,ph:SQ?"sq":TST?"test":"teo",i:SQ?SQ.k:TST?TST.k:(talking?talkBase+talkI:(RES[tema]||0))};try{localStorage.setItem("m2flow",JSON.stringify(FPOS))}catch(e){}}
 function flowStart(pos){FLOW=true;VIEW=null;mode="aprender";const P=pos||{t:1,ph:firstPh(),i:0};tema=P.t;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);a&&a.scrollIntoView({inline:"center",block:"nearest"});
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
@@ -367,6 +372,7 @@ function sqPlay(t,k,all){
   const L=SHORT[t]||[];
   if(k>=L.length){
     if(FLOW||CHAIN){nextTema(t);return}
+    posDone(t);
     if((all||AUTO)&&t<9&&mode==="aprender"){let n=t+1;while(n<=9&&!(SHORT[n]||[]).length)n++;if(n<=9){tema=n;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);a&&a.scrollIntoView({inline:"center",block:"nearest"});setTimeout(()=>sqPlay(n,0,all),300);return}}
     sqStop();return}
   if(tema!==t){tema=t;stats();renderLearn()}
@@ -486,7 +492,15 @@ const incHTML=()=>`<div class="inc" role="group" aria-label="Qué escuchar"><spa
 function runPhase(t,ph,i){if(!hasPh(t,ph)){nextPhase(t,ph);return}if(tema!==t){tema=t;stats();renderLearn()}
   if(ph==="teo"){RES[t]=i||0;learnPlay()}else if(ph==="test")tstPlay(t,i||0);else sqPlay(t,i||0,false)}
 function nextPhase(t,ph){const n=PHS.slice(PHS.indexOf(ph)+1).find(p=>INC[p]&&hasPh(t,p));if(n)runPhase(t,n,0);else nextTema(t)}
-function nextTema(t){if(FLOW||(CHAIN&&AUTO)){if(t<9){tema=t+1;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);RES[tema]=0;setTimeout(()=>{if(FLOW||CHAIN)runPhase(tema,firstPh(),0)},300);return}}flowEnd();CHAIN=false;sqStop()}
+function nextTema(t){posDone(t);if(FLOW||(CHAIN&&AUTO)){if(t<9){tema=t+1;stats();renderLearn();const a=document.querySelector(`.tm[data-t="${tema}"]`);RES[tema]=0;setTimeout(()=>{if(FLOW||CHAIN)runPhase(tema,firstPh(),0)},300);return}}flowEnd();CHAIN=false;sqStop()}
+function skip(d){const on=talking||SQ||TST;let t,ph,i;
+  if(on){t=SQ?SQ.t:TST?TST.t:tema;ph=SQ?"sq":TST?"test":"teo";i=SQ?SQ.k:TST?TST.k:talkBase+talkI}
+  else{const P=POS[tema];t=tema;ph=P&&INC[P.ph]?P.ph:firstPh();i=P&&INC[P.ph]?P.i:0}
+  if(!t)return;let n=i+d;
+  if(n<0){const prev=PHS.slice(0,PHS.indexOf(ph)).reverse().find(p=>INC[p]&&hasPh(t,p));if(prev){ph=prev;const L=prev==="teo"?spT(t).length:prev==="test"?TQ(t).length:(SHORT[t]||[]).length;n=Math.max(0,L-1)}else n=0}
+  if(tema!==t){tema=t;stats();renderLearn()}
+  if(ph==="teo"&&n>=spT(t).length){stopTalk();CHAIN=true;nextPhase(t,"teo");return}
+  playFrom(ph,n)}
 function playFrom(ph,i){stopTalk();CHAIN=true;try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   runPhase(tema,ph,i)}
 let USCR=0;
@@ -545,7 +559,7 @@ function say(list,onEach,onDone,tg){
   };step();
 }
 function stopTalk(){if(typeof TST!=="undefined")TST=null;if(typeof SQ!=="undefined"&&SQ){clearTimeout(SQ.timer);clearInterval(SQ.cd);SQ=null;try{updSq()}catch(e){}}hfOn=false;clearInterval(hfTimer);talking=false;try{speechSynthesis.cancel()}catch(e){};updTalk()}
-function updTalk(){const b=$("tkplay");if(b)b.textContent=(talking||SQ||TST)?"⏸ Parar":"▶ Escuchar el tema";const s=$("tkspk");if(s)s.textContent=talking?"⏸":"🔊";if(!talking){const n=$("tknow");if(n&&talkI===0)n.textContent=""}}
+function updTalk(){const b=$("tkplay");if(b)b.textContent=(talking||SQ||TST)?"⏸ Parar":(POS[tema]?"▶ Continuar":"▶ Escuchar el tema");const s=$("tkspk");if(s)s.textContent=talking?"⏸":"🔊";if(!talking){const n=$("tknow");if(n&&talkI===0)n.textContent=""}}
 function sayCard(){
   if(!cur)return;
   if(talking){stopTalk();return}
@@ -599,8 +613,9 @@ document.addEventListener("click",e=>{
   if(t.id==="glplay"){if(talking){stopTalk();t.textContent="▶ Leer en voz alta"}else glPlay();return}
   if(t.dataset&&t.dataset.opt){OPTS=!OPTS;try{localStorage.setItem("m2opts",OPTS?"1":"0")}catch(x){};document.querySelectorAll(".opts").forEach(o=>o.hidden=!OPTS);document.querySelectorAll("[data-opt]").forEach(o=>o.setAttribute("aria-expanded",OPTS));return}
   if(t.id==="flow"){if(FLOW&&(talking||SQ)){stopTalk();FLOW=false}else{stopTalk();flowStart(null)}return}
-  if(t.id==="flowc"){stopTalk();flowStart(FPOS);return}
-  if(t.id==="tkplay"){if(talking||SQ||TST){stopTalk();FLOW=false;CHAIN=false}else{const f=firstPh();playFrom(f,f==="teo"?(RES[tema]||0):0)}return}
+  if(t.id==="tkprev"||t.id==="tknext"){skip(t.id==="tknext"?1:-1);return}
+  if(t.id==="flowc"){stopTalk();const P=LASTP||FPOS;if(!LASTP||LASTP.flow){flowStart(LASTP||FPOS)}else{FLOW=false;VIEW=null;mode="aprender";tema=P.t;stats();renderLearn();playFrom(INC[P.ph]?P.ph:firstPh(),INC[P.ph]?P.i:0)}return}
+  if(t.id==="tkplay"){if(talking||SQ||TST){stopTalk();FLOW=false;CHAIN=false}else{const P=POS[tema];if(P&&INC[P.ph])playFrom(P.ph,P.i);else{const f=firstPh();playFrom(f,0)}}return}
   if(t.dataset&&t.dataset.from){if(TST||SQ||talking){stopTalk();CHAIN=false;FLOW=false}else playFrom(t.dataset.from,0);return}
   if(t.dataset&&t.dataset.goto){USCR=Date.now()+12000;const el=document.getElementById(t.dataset.goto),b=document.querySelector(".card .body"),tk=document.querySelector(".lrn .talk");if(el&&b){const go=sm=>b.scrollTo({top:b.scrollTop+el.getBoundingClientRect().top-b.getBoundingClientRect().top-(tk?tk.offsetHeight:0)-6,behavior:sm?"smooth":"auto"});go(1);setTimeout(()=>go(0),700);setTimeout(()=>go(0),1600)}return}
   if(t.id==="sqplay"){if(SQ||talking){stopTalk();FLOW=false}else sqPlay(tema,0,false);return}
@@ -647,6 +662,7 @@ function sqRem(){if(!SQ)return 0;let r=0;const t=SQ.t,L=SHORT[t]||[];
   for(let k=SQ.k;k<L.length;k++)r+=secs(sqQ(t,k))+PAUSE+sqAns(t,k).reduce((b,y)=>b+secs(y),0)+1.5;
   let rest=0;if(FLOW){for(let n=t+1;n<=9;n++)rest+=temaSecs(n)+sqSecs(n)}else if(SQ.all||AUTO)for(let n=t+1;n<=9;n++)rest+=sqSecs(n);return [r,rest]}
 function tick(){
+  posSave();
   if((FLOW||CHAIN)&&(talking||SQ||TST)){const f=FLOW;FLOW=true;flowSave();FLOW=f}
   const bc=$("bandclk");if(bc&&cur&&["hoy","fallos","todo","oir"].includes(mode)){const list=[cur].concat(queue),tt=list.reduce((x,y)=>x+cardSecs(y),0);bc.innerHTML=`${list.length} · ${fmt(tt)} ${finAt(tt)}`}
   const c=$("clk");if(!c)return;
