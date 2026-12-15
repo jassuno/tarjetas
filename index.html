@@ -85,6 +85,12 @@ details.sq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;mar
 details.sq summary{cursor:pointer;font-weight:600;line-height:1.35}details.sq summary b{color:var(--tc);margin-right:2px}
 details.sq[open] summary{margin-bottom:6px}.sqa .l0{margin:6px 0 0;line-height:1.4}.sqa .l1{margin:3px 0 0 24px;line-height:1.4}.sqa .n{font-weight:800;color:var(--tc);margin-right:3px}
 .sqk{margin:10px 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#16a34a 10%,var(--card));border-left:4px solid #16a34a}.sqk1{border:0;background:none;font-size:15px;cursor:pointer;padding:0 2px;vertical-align:middle}.sqk ol{margin:4px 0 0 18px;padding:0}.sqk li{margin:2px 0}
+.xv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 12px}.xb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;line-height:1.25}
+table.dk{width:100%;border-collapse:collapse;font-size:14px}table.dk td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}tr.dkh td{background:color-mix(in srgb,var(--tc) 12%,var(--card));font-weight:800;color:var(--tc);padding-top:10px}
+tr.dkr.on td{background:#fde68a;color:#111}tr.dkr.on td b{color:#111}.dkn{border:0;border-radius:50%;width:26px;height:26px;background:var(--tc);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+.glm.hid{color:transparent;background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px);border-radius:6px}table.gl tr{cursor:pointer}
+.simres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}.simres div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.simres b{display:block;font-size:26px}.simres span{font-size:12px;color:var(--mute)}.simres .g{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,var(--card))}
+ol.lst{margin:6px 0 10px 18px;padding:0}ol.lst li{margin:5px 0;line-height:1.4}.lnk{border:0;background:none;color:var(--tc);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
 .lrn h3{margin:14px 0 4px;font-size:15px;color:var(--tc)}.lh{font-size:13px;color:var(--mute);margin:2px 0 8px}
 .talk{position:sticky;top:-14px;z-index:2;background:var(--card);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
 .tk{border:0;border-radius:20px;background:var(--tc);color:#fff;font-weight:700;padding:8px 14px;min-height:38px}
@@ -224,9 +230,10 @@ function learnPlay(){
 }
 function renderLearn(){
   const card=$("card"), btns=$("btns"); paint(tema);
+  if(!tema&&VIEW){renderView();return}
   if(!tema){
     card.className="card";
-    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh">Primero lee (o escucha) el tema aquí. Después pasa a sus tarjetas.</p><button class="tk" id="tkall" style="width:100%;margin-bottom:10px">▶ Escuchar los 9 temas seguidos</button><button class="tk" id="sqall" style="width:100%;margin-bottom:10px">▶ Escuchar las 30 preguntas cortas seguidas</button><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${READ[t]?"✓ ":""}${fmt(temaSecs(t))}</span></button>`).join("")}</div></div>`;
+    card.innerHTML=`<div class="band"><span>Aprender</span><span>elige un tema</span></div><div class="body"><p class="lh">Primero lee (o escucha) el tema aquí. Después pasa a sus tarjetas.</p><button class="tk" id="tkall" style="width:100%;margin-bottom:10px">▶ Escuchar los 9 temas seguidos</button><button class="tk" id="sqall" style="width:100%;margin-bottom:10px">▶ Escuchar las 30 preguntas cortas seguidas</button><div class="xv"><button class="xb" data-view="sim">🎓 Simulacro de examen</button><button class="xb" data-view="datos">🔢 Datos clave</button><button class="xb" data-view="glos">📖 Abreviaturas</button></div><p class="clk" id="clk"></p><div class="tl">${[1,2,3,4,5,6,7,8,9].map(t=>`<button class="tlb" data-t="${t}" style="--c:${COL[t][0]}"><b>${t}.</b> ${TN[t]}<span>${READ[t]?"✓ ":""}${fmt(temaSecs(t))}</span></button>`).join("")}</div></div>`;
     btns.innerHTML="";return;
   }
   const L=LEARN[tema];
@@ -277,6 +284,72 @@ function sqPlay(t,k,all){
     },PAUSE*1000);
   },[()=>trk(det()&&det().querySelector("summary"))]);
 }
+
+/* ===== Vistas extra: simulacro, datos clave, glosario ===== */
+const DK={"1": [["Presbicia, edad de aparición", "40–45 años"], ["Distancia de visión de cerca", "40 cm"], ["Altura mínima de montaje", "22 mm (2 + 12 + 8)"], ["Aro mínimo", "38 mm (22 + 16 de lejos)"], ["Separación de las marcas indelebles", "34 mm"], ["De cada marca al punto de prisma", "17 mm"], ["Bajo la marca temporal", "la adición"], ["Bajo la marca nasal", "el modelo"], ["Distancia al vértice del centrado óptimo", "14 mm"], ["Historia", "Owen 1907, Gowland 1914, Maitenaz 1951, Varilux 1959"]], "2": [["Pasillo base, adición hasta 2 D", "16 mm"], ["Pasillo base, adición mayor de 2 D", "18 mm"], ["Ángulo pantoscópico ≤ 6° o distancia al vértice < 12 mm", "−1 mm de pasillo"], ["Las dos condiciones a la vez", "−2 mm de pasillo"], ["Usuario satisfecho al que le sube la adición", "+1 mm de pasillo"], ["Paralaje al medir", "la regla queda a 1–2 cm del ojo"]], "3": [["Usuarios con inadaptación", "5 %"], ["Tiempo normal de adaptación", "1–2 semanas"], ["Contactar con el paciente", "a los 5–10 días"], ["Pupila en el aro", "a 1/3 desde arriba y 2/3 desde abajo"], ["Distancia al vértice del ajuste", "14 mm (admisible 12–14)"], ["Ángulo pantoscópico del ajuste", "8–10°"], ["Diferencia de adiciones que da problemas", "más de 0,50 D"], ["Miopes más sensibles", "menos de 3 D"]], "4": [["Exactitud del free-form", "0,01 D"], ["Ahorro de espesor con precalibrado", "hasta un 30 %"], ["Lente +2,00 D con base +6,50", "error 0,03 D ✓"], ["Lente +2,00 D con base +2,50", "error 0,35 D ✗"], ["Tolerancia del error de potencia", "0,13 D"], ["Índice para positivas menores de +2", "1,5"], ["Índice para positivas de +2 a +4", "1,6"], ["Índice para positivas mayores de +4", "1,7"]], "5": [["Orgánico 1,5 (CR-39)", "hasta ±3"], ["Orgánico 1,6", "±3 a 5; 30 % más fino"], ["Orgánico 1,67", "±5 a 8"], ["Orgánico 1,74", "el más fino; 40 % más fino"], ["Trivex (1,53)", "15 % más fino"], ["Orgánico 1,5: número de Abbe", "58"], ["Orgánico 1,5: densidad", "1,32 g/cm³"], ["Orgánico 1,5: corte ultravioleta", "100 % hasta 380 nm"], ["Suplemento por cilindro mayor de 4, 6 u 8 D", "20, 30 o 40 €"], ["Suplemento de color uniforme o degradado", "33 o 42 €"]], "6": [["Ambliopía en niños", "≈ 3 %"], ["Ambliopía tratada hasta los 7–8 años", "recuperación normalmente total"], ["Entre 8 y 12 años", "mejora, quizá no completa"], ["Después de los 12 años", "muy difícil"], ["Prismas Press-On (Fresnel)", "17 potencias, de 0,5 a 40 Δ (dioptrías prismáticas)"]], "7": [["Bases de las lentes deportivas", "4, 6 y 8"], ["Filtro de esquí y alta montaña", "filtro 4: prohibido conducir"], ["Color para miopes", "marrón"], ["Color para hipermétropes", "verde"]], "8": [["Norma general obligatoria", "EN 166:2001"], ["Filtros", "EN 169 soldadura, EN 170 ultravioleta, EN 171 infrarrojo, EN 172 solar"], ["S", "bola de 22 mm a 5,1 m/s"], ["F", "bola de 6 mm a 45 m/s"], ["B", "120 m/s"], ["A", "190 m/s"], ["T", "temperaturas de −5 a +55 °C"], ["Campos de uso", "3 líquidos, 4 polvo grueso, 5 polvo fino y gases, 8 arco eléctrico, 9 metal fundido"], ["Tonalidad 1.2", "74,4–100 % de transmisión"], ["Tonalidad 3.1", "8–17,8 % de transmisión"], ["Clase óptica 1", "uso continuo"]], "9": [["Ángulo pantoscópico estándar", "8° (normal, 6–9°)"], ["Galbe del caso de la lente devuelta", "≈ 15°"], ["Tolerancia de eje", "±5°"], ["Tolerancia de potencia", "±0,25 D"], ["Plantas de Prats", "Portugal, Barcelona y Madrid"]]};
+let VIEW=null,SIM=null,GLOSHIDE=false,DKI=null;
+function backBtn(){return `<button class="b rev" data-view="">← Volver a Aprender</button>`}
+function renderView(){
+  const card=$("card"),btns=$("btns");paint(0);card.className="card";
+  if(VIEW==="datos"){
+    let i=0;const rows=[1,2,3,4,5,6,7,8,9].map(t=>`<tr class="dkh"><td colspan="3">${t}. ${TN[t]}</td></tr>`+DK[t].map(([a,b])=>{i++;return `<tr class="dkr" data-dk="${i-1}"><td><button class="dkn" data-dki="${i-1}">${i}</button></td><td>${fx(a)}</td><td><b>${fx(b)}</b></td></tr>`}).join("")).join("");
+    card.innerHTML=`<div class="band"><span>🔢 Datos clave</span><span>los 9 temas</span></div><div class="body lrn"><div class="talk"><button class="tk" id="dkplay">${DKI!==null&&talking?"⏸ Parar":"▶ Leer en voz alta"}</button><p class="clk" id="clk"></p></div><p class="lh">Las cifras que más caen en el test, en una pantalla. Toca un número para leer desde ahí.</p><table class="dk">${rows}</table></div>`;
+    btns.innerHTML=backBtn();return}
+  if(VIEW==="glos"){
+    const ks=Object.keys(AB);
+    card.innerHTML=`<div class="band"><span>📖 Abreviaturas</span><span>${ks.length}</span></div><div class="body lrn"><div class="talk"><button class="tk" id="glplay">▶ Leer en voz alta</button><label class="au"><input type="checkbox" id="glhide"${GLOSHIDE?" checked":""}> Pregúntame: tapar los significados</label></div><p class="lh">${GLOSHIDE?"Di el significado y toca la fila para comprobarlo.":"Toca «Pregúntame» para repasarlas tapadas."}</p><table class="dk gl">${ks.map((k,i)=>`<tr class="dkr" data-gl="${i}"><td><b>${k}</b></td><td class="glm${GLOSHIDE?" hid":""}">${AB[k]}</td></tr>`).join("")}</table></div>`;
+    btns.innerHTML=backBtn();return}
+  if(VIEW==="sim") return renderSim();
+}
+/* datos clave en voz */
+function dkList(){const L=[],T=[];let i=0;[1,2,3,4,5,6,7,8,9].forEach(t=>{L.push("Tema "+t+". "+TN[t]+".");T.push(null);DK[t].forEach(([a,b])=>{L.push(plain(a)+": "+plain(b)+".");T.push(i);i++})});return [L,T]}
+function dkPlay(from){const [L,T]=dkList();let st=0;if(from){st=T.indexOf(from)}
+  const mark=k=>{document.querySelectorAll("tr.dkr.on").forEach(r=>r.classList.remove("on"));if(k===null)return;const r=document.querySelector(`tr[data-dk="${k}"]`);if(r){r.classList.add("on");trk(r)}};
+  say(L.slice(st),null,()=>{mark(null);DKI=null;const b=$("dkplay");if(b)b.textContent="▶ Leer en voz alta"},T.slice(st).map(k=>()=>{DKI=k;mark(k)}));DKI=from||0;const b=$("dkplay");if(b)b.textContent="⏸ Parar"}
+function glPlay(){const ks=Object.keys(AB);say(ks.map(k=>k.split("").join(" ")+": "+AB[k]+"."),null,()=>{const b=$("glplay");if(b)b.textContent="▶ Leer en voz alta"},ks.map((k,i)=>()=>{document.querySelectorAll("tr.dkr.on").forEach(r=>r.classList.remove("on"));const r=document.querySelector(`tr[data-gl="${i}"]`);if(r){r.classList.add("on");const m=r.querySelector(".glm");if(m)m.classList.remove("hid");trk(r)}}));const b=$("glplay");if(b)b.textContent="⏸ Parar"}
+/* simulacro */
+function pick(arr,n){return [...arr].sort(()=>Math.random()-.5).slice(0,n)}
+function simNew(){
+  const core=CARDS.filter(c=>c.t<=4),rest=CARDS.filter(c=>c.t>4);
+  const test=pick(core,12).concat(pick(rest,8)).sort(()=>Math.random()-.5).map(c=>({k:"c",n:c.n}));
+  const sc=[];[1,2,3,4].forEach(t=>(SHORT[t]||[]).forEach((_,k)=>sc.push({k:"s",t,i:k})));const so=[];[5,6,7,8,9].forEach(t=>(SHORT[t]||[]).forEach((_,k)=>so.push({k:"s",t,i:k})));
+  const shorts=pick(sc,2).concat(pick(so,1));
+  SIM={items:test.concat(shorts),i:0,shown:false,res:[],end:Date.now()+60*60e3,chk:[]};
+}
+function simLeft(){return Math.max(0,(SIM.end-Date.now())/1000)}
+function renderSim(){
+  const card=$("card"),btns=$("btns");
+  if(!SIM){card.innerHTML=`<div class="band"><span>🎓 Simulacro de examen</span><span>teoría</span></div><div class="body"><p class="lh">Como el examen: <b>test + 3 preguntas cortas, en 1 hora</b>.</p><ol class="lst"><li>20 preguntas de test sacadas de tus tarjetas (12 de los temas 1–4, que son el núcleo, y 8 del resto). Piensa la respuesta, destápala y marca si la sabías.</li><li>3 preguntas cortas: escríbela en papel, ábrela y marca los puntos que habías puesto.</li><li>Al final: nota sobre 10 y lista de lo que debes repasar.</li></ol><p class="lh">Teclado: espacio = ver respuesta · 1 = lo sabía · 2 = a repasar.</p></div>`;btns.innerHTML=`<button class="b rev" data-sim="start">▶ Empezar simulacro (1 hora)</button>`+backBtn();return}
+  const N=SIM.items.length;
+  if(SIM.i>=N){
+    const T=SIM.res.filter(r=>r.k==="c"),Sx=SIM.res.filter(r=>r.k==="s");
+    const nt=10*T.filter(r=>r.ok).length/(T.length||1),ns=10*Sx.reduce((a,r)=>a+r.sc,0)/(Sx.length||1),ng=(nt+ns)/2;
+    const f=(x)=>x.toFixed(1).replace(".",",");
+    const fails=T.filter(r=>!r.ok).map(r=>`<li>Tema ${CARDS[r.n].t}: ${fx(CARDS[r.n].q)}</li>`).join("")+Sx.filter(r=>r.sc<1).map(r=>`<li>Pregunta corta ${r.t}.${r.i+1}: ${fx(SHORT[r.t][r.i][0])} <button class="lnk" data-gotema="${r.t}">ver en Aprender</button></li>`).join("");
+    card.innerHTML=`<div class="band"><span>🎓 Resultado del simulacro</span><span>${f(ng)} / 10</span></div><div class="body"><div class="simres"><div><b>${f(nt)}</b><span>Test (${T.filter(r=>r.ok).length} de ${T.length})</span></div><div><b>${f(ns)}</b><span>Preguntas cortas</span></div><div class="g"><b>${f(ng)}</b><span>Nota orientativa</span></div></div><p class="lh">La nota orientativa es la media de las dos partes.</p>${fails?`<p class="kp">A repasar</p><ol class="lst">${fails}</ol><p class="lh">Las tarjetas falladas ya están en «Fallos».</p>`:`<p class="kp">¡Sin fallos!</p>`}</div>`;
+    btns.innerHTML=`<button class="b rev" data-sim="fallos">Repasar los fallos</button><button class="b rev" data-sim="start">Otro simulacro</button>`;return}
+  const it=SIM.items[SIM.i],hdr=`<div class="band"><span>🎓 Simulacro · ${SIM.i+1} de ${N}</span><span id="simclk"></span></div>`;
+  if(it.k==="c"){const c=CARDS[it.n];
+    card.innerHTML=hdr+`<div class="body"><p class="q">${fx(c.q)}</p>${SIM.shown?`<div class="ans" style="display:block"><p class="kp">Respuesta</p><ol>${c.a.map(l=>l.startsWith("- ")?`<li class="sub">${fx(l.slice(2))}</li>`:`<li>${fx(l)}</li>`).join("")}</ol>${c.m?`<div class="mn"><b class="h">Regla para recordar</b>${fx(c.m)}</div>`:""}</div>`:`<p class="hint">Test · tema ${c.t}. Piensa la respuesta.</p>`}</div>`;
+    btns.innerHTML=SIM.shown?`<button class="b no" data-sim="no">❌ A repasar</button><button class="b si" data-sim="si">✅ Lo sabía</button>`:`<button class="b rev" data-sim="ver">Ver respuesta</button>`;
+  } else {const x=SHORT[it.t][it.i],pts=x[2].split(" · ");
+    let a=0,b=0;const num=x[1].map(([l,tx])=>{if(l===0){a++;b=0;return`<div class="l0"><span class="n">${a}.</span> ${fx(tx)}</div>`}b++;return`<div class="l1"><span class="n">${a}.${b}</span> ${fx(tx)}</div>`}).join("");
+    card.innerHTML=hdr+`<div class="body"><p class="hint">Pregunta corta · tema ${it.t}. Escríbela en papel, en 3 a 5 líneas.</p><p class="q">${fx(x[0])}</p>${SIM.shown?`<div class="sqa"><p class="kp">Respuesta modelo</p>${num}<div class="sqk"><b>Marca lo que habías puesto</b>${pts.map((p,j)=>`<label class="au"><input type="checkbox" class="simchk" data-j="${j}"${SIM.chk[j]?" checked":""}> ${fx(p)}</label>`).join("")}</div></div>`:""}</div>`;
+    btns.innerHTML=SIM.shown?`<button class="b rev" data-sim="sig">Siguiente</button>`:`<button class="b rev" data-sim="ver">Ver respuesta modelo</button>`;
+  }
+  simTick();
+}
+function simTick(){const e=$("simclk");if(!e||!SIM)return;const l=simLeft();e.innerHTML=`⏱ ${fmt(l)} · ${finAt(l)}`;if(l<=0&&SIM.i<SIM.items.length){SIM.i=SIM.items.length;renderSim()}}
+setInterval(()=>{if(VIEW==="sim")simTick()},1000);
+function simAct(a){
+  if(a==="start"){simNew();renderSim();return}
+  if(a==="fallos"){VIEW=null;SIM=null;mode="fallos";tema=0;stats();build();return}
+  if(a==="ver"){SIM.shown=true;SIM.chk=[];renderSim();return}
+  const it=SIM.items[SIM.i];
+  if(a==="si"||a==="no"){SIM.res.push({k:"c",n:it.n,ok:a==="si"});if(a==="no"){const c=CARDS[it.n];const s=st(c.id)||{b:0};s.b=0;s.d=Date.now();s.u=Date.now();S[c.id]=s;save();stats()}}
+  if(a==="sig"){const n=SHORT[it.t][it.i][2].split(" · ").length;const got=SIM.chk.filter(Boolean).length;SIM.res.push({k:"s",t:it.t,i:it.i,sc:got/n})}
+  SIM.i++;SIM.shown=false;SIM.chk=[];renderSim();
+}
 /* ---- voz (la del dispositivo) ---- */
 let RATE=1;try{RATE=+localStorage.getItem("m2rate")||1}catch(e){}
 let PAUSE=6;try{const v=localStorage.getItem("m2pause");if(v!==null)PAUSE=+v}catch(e){}
@@ -311,7 +384,7 @@ function say(list,onEach,onDone,tg){
     const u=new SpeechSynthesisUtterance(talkList[talkI]);const v=voice();if(v)u.voice=v;u.lang=v?v.lang:"es-ES";
     u.rate=RATE;uStart=Date.now();uText=talkList[talkI];tS=Date.now();tD=Math.max(0.5,nW(uText)/(2.6*RATE)*CAL);tBP=null;CURT=null;const uL=uText.length||1;u.onboundary=e=>{if(e.charIndex>0)tBP=Math.min(1,e.charIndex/uL)};
     u.onend=()=>{const el=(Date.now()-uStart)/1000,ex=nW(uText)/(2.6*RATE);if(nW(uText)>=8&&el>1){CAL=Math.min(2,Math.max(.5,CAL*.8+(el/ex)*.2));try{localStorage.setItem("m2cal",CAL)}catch(e){}}talkI++;if(mode==="aprender")RES[tema]=talkBase+talkI;step()};u.onerror=()=>{talkI++;step()};
-    onEach&&onEach(talkList[talkI]);try{talkTg&&talkTg[talkI]&&talkTg[talkI]()}catch(e){};speechSynthesis.speak(u);updTalk();
+    onEach&&onEach(talkList[talkI]);try{talkTg&&talkTg[talkI]&&talkTg[talkI]()}catch(e){};const myI=talkI,myL=talkList;let done=false;const on0=u.onend;u.onend=()=>{if(done)return;done=true;clearTimeout(wd);on0()};u.onerror=()=>{if(done)return;done=true;clearTimeout(wd);talkI++;step()};const wd=setTimeout(()=>{if(done||!talking||talkList!==myL||talkI!==myI)return;if(speechSynthesis.speaking&&!speechSynthesis.paused){return}done=true;try{speechSynthesis.cancel()}catch(e){};talkI++;step()},(tD*2.5+5)*1000);speechSynthesis.speak(u);updTalk();
   };step();
 }
 function stopTalk(){if(typeof SQ!=="undefined"&&SQ){clearTimeout(SQ.timer);clearInterval(SQ.cd);SQ=null;try{updSq()}catch(e){}}hfOn=false;clearInterval(hfTimer);talking=false;try{speechSynthesis.cancel()}catch(e){};updTalk()}
@@ -361,6 +434,12 @@ function updHf(){const b=$("hfplay");if(b)b.textContent=hfOn?"⏸ Pausa":"▶ Em
 function reveal(){if(cur&&!shown){stopTalk();shown=true;render()}}
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset&&t.dataset.view!==undefined){stopTalk();VIEW=t.dataset.view||null;tema=0;mode="aprender";stats();renderLearn();window.scrollTo(0,0);return}
+  if(t.dataset&&t.dataset.sim){stopTalk();simAct(t.dataset.sim);return}
+  if(t.dataset&&t.dataset.gotema){VIEW=null;SIM=null;tema=+t.dataset.gotema;mode="aprender";stats();renderLearn();return}
+  if(t.id==="dkplay"){if(talking){stopTalk();DKI=null;t.textContent="▶ Leer en voz alta"}else dkPlay(0);return}
+  if(t.dataset&&t.dataset.dki!==undefined){stopTalk();dkPlay(+t.dataset.dki);return}
+  if(t.id==="glplay"){if(talking){stopTalk();t.textContent="▶ Leer en voz alta"}else glPlay();return}
   if(t.id==="tkplay"){if(talking||SQ){stopTalk()}else learnPlay();return}
   if(t.id==="sqplay"){if(SQ||talking){stopTalk()}else sqPlay(tema,0,false);return}
   if(t.id==="sqall"){if(SQ||talking){stopTalk()}else{tema=1;stats();renderLearn();sqPlay(1,0,true)}return}
@@ -382,9 +461,16 @@ document.addEventListener("change",e=>{
   if(e.target.classList.contains("apv")){APUV=e.target.checked;try{localStorage.setItem("m2apun",APUV?"1":"0")}catch(x){};document.querySelectorAll(".apv").forEach(c=>c.checked=APUV)}
   if(e.target.classList.contains("jv")){JUSTV=e.target.checked;try{localStorage.setItem("m2just",JUSTV?"1":"0")}catch(x){};RES={};document.querySelectorAll(".jv").forEach(c=>c.checked=JUSTV)}
   if(e.target.id==="tkauto"){AUTO=e.target.checked;try{localStorage.setItem("m2auto",AUTO?"1":"0")}catch(x){}}
+  if(e.target.id==="glhide"){GLOSHIDE=e.target.checked;renderView();}
+  if(e.target.classList.contains("simchk")&&SIM){SIM.chk[+e.target.dataset.j]=e.target.checked}
   if(e.target.classList.contains("pz")){PAUSE=+e.target.value;try{localStorage.setItem("m2pause",PAUSE)}catch(x){}}
 });
+document.addEventListener("click",e=>{const r=e.target.closest("tr[data-gl]");if(r){const m=r.querySelector(".glm");m&&m.classList.toggle("hid")}});
 document.addEventListener("keydown",e=>{
+  if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(VIEW==="sim"&&SIM&&mode==="aprender"&&!tema){if(e.key===" "){e.preventDefault();if(!SIM.shown&&SIM.i<SIM.items.length)simAct("ver")}else if(SIM.shown&&e.key==="1"){const it=SIM.items[SIM.i];simAct(it.k==="c"?"si":"sig")}else if(SIM.shown&&e.key==="2"){const it=SIM.items[SIM.i];if(it.k==="c")simAct("no")}return}
+  if(e.key===" "&&(mode==="aprender"||mode==="oir")){e.preventDefault();if(mode==="oir"){const b=$("hfplay");b&&b.click()}else if(VIEW==="datos"){const b=$("dkplay");b&&b.click()}else if(VIEW==="glos"){const b=$("glplay");b&&b.click()}else if(tema){if(talking||SQ)stopTalk();else learnPlay()}return}
+
   if(e.key===" "||e.key==="Enter"){if(!shown){e.preventDefault();reveal()}}
   else if(shown&&["1","2","3"].includes(e.key)) grade(+e.key-1);
 });
@@ -401,6 +487,7 @@ function tick(){
   const c=$("clk");if(!c)return;
   const all=[1,2,3,4,5,6,7,8,9];
   if(mode==="aprender"){
+    if(!tema&&VIEW==="datos"){const [L,T]=dkList();let i=0;if(talking){i=talkI+(L.length-talkList.length)}const r=L.slice(i).reduce((x,y)=>x+secs(y),0);c.innerHTML=`⏱ ${talking?"Quedan":"Lectura completa"}: <b>${fmt(r)}</b>, ${finAt(r)}`;return}
     if(SQ){const [r,rest]=sqRem();c.innerHTML=`⏱ Preguntas cortas del tema ${SQ.t}: <b>${fmt(r)}</b>, ${finAt(r)}`+(rest?`<br>Hasta el tema 9: <b>${fmt(r+rest)}</b>, ${finAt(r+rest)}`:"");return}
     if(!tema){const a=all.reduce((x,t)=>x+temaSecs(t),0),q=all.reduce((x,t)=>x+sqSecs(t),0);c.innerHTML=`⏱ Los 9 temas: <b>${fmt(a)}</b> a ${String(RATE).replace(".",",")}×, ${finAt(a)}<br>⏱ Las 30 preguntas cortas: <b>${fmt(q)}</b>, ${finAt(q)}`;return}
     let idx=talking?talkBase+talkI:(RES[tema]||0);
