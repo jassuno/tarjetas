@@ -549,9 +549,18 @@ function rdMark(el,fr,f0,f1){if(!el||!el.isConnected)return;
     if(c.length)t=c.reduce((a,b)=>b.getBoundingClientRect().height<a.getBoundingClientRect().height?b:a)}
   rdLine(t.matches(".ti,details.sq,.card .q")?null:t);
   if(!RDG.length)rdSet([t])}
-function tickT(p){if(!CURT||!CURT.el||!CURT.el.isConnected)return;const IMG=CURT.el.tagName==="IMG"||CURT.el.matches(".rec,.teo");rdMark(CURT.el,CURT.f0+(CURT.f1-CURT.f0)*p,CURT.f0,CURT.f1);if(IMG){const b0=document.querySelector(".card .body");if(b0)follow(CURT.el,CURT.f0);return}const b=document.querySelector(".card .body");if(!b)return;
-  const tk=b.querySelector(".talk"),vis=b.clientHeight-(tk?tk.offsetHeight:0),h=CURT.el.getBoundingClientRect().height;
-  if(h*(CURT.f1-CURT.f0)<=vis*0.45&&CURT.f0===0&&CURT.f1===1)follow(CURT.el);else follow(CURT.el,CURT.f0+(CURT.f1-CURT.f0)*p)}
+function tickT(p){if(!CURT||!CURT.el||!CURT.el.isConnected)return;const IMG=CURT.el.tagName==="IMG"||CURT.el.matches(".rec,.teo");rdMark(CURT.el,CURT.f0+(CURT.f1-CURT.f0)*p,CURT.f0,CURT.f1);let T0,T1;
+  if(IMG){const bd=document.querySelector(".rband");if(bd&&bd.style.opacity!=="0"){const r=bd.getBoundingClientRect();T0=r.top;T1=r.bottom}else{const r=CURT.el.getBoundingClientRect();T0=r.top+r.height*CURT.f0;T1=r.top+r.height*CURT.f1}}
+  else{const blk=CURT.el.closest(".ti,details.sq"),ln=document.querySelector(".rdl");let r=(blk||CURT.el).getBoundingClientRect();const av=centerAvail();
+    if(r.height>av*0.9){const r2=(ln||CURT.el).getBoundingClientRect();r=r2.height>av*0.9?{top:r2.top,bottom:r2.top+av*0.5}:r2}
+    T0=r.top;T1=r.bottom}
+  centerOn(T0,T1)}
+function centerGeo(){const b=scrollerOf();let top0,vh;if(b){const br=b.getBoundingClientRect();top0=br.top;vh=b.clientHeight}else{top0=0;const bar=document.querySelector(".bar");vh=innerHeight-(bar&&getComputedStyle(bar).display!=="none"?bar.getBoundingClientRect().height:0)}
+  const scope=b||document;const stk=scope.querySelector(".lrn .talk")||scope.querySelector(".card .q");let off=0;if(stk){const r=stk.getBoundingClientRect();off=Math.max(0,r.bottom-top0)}return {b,top0,vh,off}}
+function centerAvail(){const g=centerGeo();return g.vh-g.off}
+function centerOn(t,bt){if(Date.now()<USCR||t==null)return;const g=centerGeo();const mid=g.top0+g.off+(g.vh-g.off)/2,c=(t+bt)/2;let d=c-mid;
+  if(bt-t>(g.vh-g.off)*0.9)d=t-(g.top0+g.off+8);
+  if(Math.abs(d)<18)return;if(g.b)g.b.scrollBy({top:d,behavior:"smooth"});else scrollBy({top:d,behavior:"smooth"})}
 setInterval(()=>{if(!talking&&!SQ&&!TST){if(RDG.length||document.querySelector(".rband,.rdl"))rdClear();return}if(!CURT)return;const p=tBP!=null?tBP:Math.min(1,(Date.now()-tS)/1000/tD);tickT(p)},300);
 function scrollerOf(){const b=document.querySelector(".card .body");if(b&&b.scrollHeight>b.clientHeight+4)return b;return null}
 function follow(el,frac){if(!el||Date.now()<USCR)return;const b=scrollerOf();
